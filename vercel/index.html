@@ -603,15 +603,15 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        data: data,
-        horario: hora,
-        quadra: quadra,
-        modalidade: modalidade,
-        nome: nome,
-        whatsapp: whats,
-        status: 'Pendente',
-        criadoEm: new Date().toISOString(),
-        observacao: obs
+        'Data': data,
+        'Horário': hora,
+        'Quadra': quadra,
+        'Modalidade': modalidade,
+        'Nome': nome,
+        'WhatsApp': whats,
+        'Status': 'Pendente',
+        'Observação': obs,
+        'Unidade': 'Jaú/SP'
       })
     }).then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status);
