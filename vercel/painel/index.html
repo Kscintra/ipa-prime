@@ -90,7 +90,7 @@
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   @media (max-width:860px){.grid-2{grid-template-columns:1fr}}
   label.rotulo{display:block;font-weight:700;margin:14px 0 6px}
-  input[type="url"],input[type="date"],input[type="search"],select,textarea{
+  input[type="url"],input[type="search"],input[type="text"],select,textarea{
     width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);
     padding:10px 12px;min-height:44px;
   }
@@ -173,7 +173,7 @@
   @media (max-width:520px){.form-grid{grid-template-columns:1fr}}
   .form-grid label{font-weight:700;font-size:.95rem;display:block}
   .form-grid input,.form-grid select{margin-top:5px;font-weight:500}
-  input[type="time"],input[type="text"],input[type="tel"]{
+  input[type="text"],input[type="tel"]{
     width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);
     padding:10px 12px;min-height:44px;
   }
@@ -290,7 +290,7 @@
     <h2 id="titulo-agendamentos">Agendamentos</h2>
     <div class="filtros">
       <label>Data
-        <input type="date" id="fData">
+        <input type="text" class="campo-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" id="fData">
       </label>
       <label>Quadra
         <select id="fQuadra">
@@ -351,10 +351,43 @@
     <form id="formAgendamento" novalidate>
       <div class="form-grid">
         <label>Data
-          <input type="date" id="nData" required>
+          <input type="text" class="campo-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" id="nData" required>
         </label>
         <label>Horário
-          <input type="time" id="nHorario" required>
+          <select id="nHorario" required>
+            <option value="">Escolha…</option>
+            <option value="07:00">07:00</option>
+            <option value="07:30">07:30</option>
+            <option value="08:00">08:00</option>
+            <option value="08:30">08:30</option>
+            <option value="09:00">09:00</option>
+            <option value="09:30">09:30</option>
+            <option value="10:00">10:00</option>
+            <option value="10:30">10:30</option>
+            <option value="11:00">11:00</option>
+            <option value="11:30">11:30</option>
+            <option value="12:00">12:00</option>
+            <option value="12:30">12:30</option>
+            <option value="13:00">13:00</option>
+            <option value="13:30">13:30</option>
+            <option value="14:00">14:00</option>
+            <option value="14:30">14:30</option>
+            <option value="15:00">15:00</option>
+            <option value="15:30">15:30</option>
+            <option value="16:00">16:00</option>
+            <option value="16:30">16:30</option>
+            <option value="17:00">17:00</option>
+            <option value="17:30">17:30</option>
+            <option value="18:00">18:00</option>
+            <option value="18:30">18:30</option>
+            <option value="19:00">19:00</option>
+            <option value="19:30">19:30</option>
+            <option value="20:00">20:00</option>
+            <option value="20:30">20:30</option>
+            <option value="21:00">21:00</option>
+            <option value="21:30">21:30</option>
+            <option value="22:00">22:00</option>
+          </select>
         </label>
         <label>Quadra
           <select id="nQuadra" required>
@@ -505,10 +538,10 @@
           <input type="text" id="cModalidade" placeholder="Ex.: Futevôlei" required>
         </label>
         <label>Data início
-          <input type="date" id="cInicio" required>
+          <input type="text" class="campo-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" id="cInicio" required>
         </label>
         <label>Data fim
-          <input type="date" id="cFim" required>
+          <input type="text" class="campo-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" id="cFim" required>
         </label>
         <label>Inscrições
           <select id="cInscricoes">
@@ -710,10 +743,10 @@
 
     <div class="form-grid">
       <label>Data inicial
-        <input type="date" id="rDataInicial">
+        <input type="text" class="campo-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" id="rDataInicial">
       </label>
       <label>Data final
-        <input type="date" id="rDataFinal">
+        <input type="text" class="campo-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" id="rDataFinal">
       </label>
       <label>Status
         <select id="rStatus">
@@ -925,6 +958,28 @@
     var p = iso.split("-");
     return p[2] + "/" + p[1] + "/" + p[0];
   }
+  /* ---------- campos de data digitável (dd/mm/aaaa) ----------
+     Os inputs nativos de data/hora não respondem em alguns celulares
+     (iPhone), então a data é digitada com máscara e o horário é uma
+     lista. lerDataISO converte o texto digitado para aaaa-mm-dd, que é
+     o formato usado nas comparações internas; "" = vazio ou inválida. */
+  function lerDataISO(id){
+    var m = texto($(id).value).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return m ? isoDePartes(m[3], m[2], m[1]) : "";
+  }
+  function dataDigitadaInvalida(id){
+    var v = texto($(id).value);
+    return v !== "" && !lerDataISO(id);
+  }
+  document.querySelectorAll(".campo-data").forEach(function(campo){
+    campo.addEventListener("input", function(){
+      var digitos = campo.value.replace(/\D/g, "").slice(0, 8);
+      var formatado = digitos;
+      if (digitos.length > 4) formatado = digitos.slice(0,2) + "/" + digitos.slice(2,4) + "/" + digitos.slice(4);
+      else if (digitos.length > 2) formatado = digitos.slice(0,2) + "/" + digitos.slice(2);
+      campo.value = formatado;
+    });
+  });
   function horaDePartes(p){ return pad(p.hora) + ":" + pad(p.minuto); }
   // Devolve "hh:mm". O horário da célula pode vir ancorado em 30/12/1899 e,
   // convertido para São Paulo, cai no fuso histórico da época (-3h06), então
@@ -1194,10 +1249,11 @@
     sel.value = vistas[atual] ? atual : "";
   }
   function filtrados(){
-    var fData = $("fData").value, fQuadra = $("fQuadra").value,
+    var fData = lerDataISO("fData"), fDataInvalida = dataDigitadaInvalida("fData") && texto($("fData").value).length === 10, fQuadra = $("fQuadra").value,
         fMod = $("fModalidade").value, fStatus = $("fStatus").value,
         busca = semAcento($("fBusca").value), buscaNum = busca.replace(/\D/g,"");
     return ordenados(agendamentos).filter(function(a){
+      if (fDataInvalida) return false;
       if (fData && dataISO(a.data) !== fData) return false;
       if (fQuadra && numeroQuadra(a.quadra) !== fQuadra) return false;
       if (fMod && a.modalidade !== fMod) return false;
@@ -1397,7 +1453,7 @@
     e.preventDefault();
     var estado = $("estadoForm");
     var item = {
-      data: dataExibir($("nData").value),
+      data: dataExibir(lerDataISO("nData")),
       horario: $("nHorario").value,
       quadra: $("nQuadra").value,
       modalidade: $("nModalidade").value,
@@ -1408,7 +1464,12 @@
       observacao: texto($("nObservacao").value),
       linha: agendamentos.length + 2
     };
-    if (!$("nData").value || !item.horario || !item.quadra || !item.modalidade || !item.nome || !item.whatsapp){
+    if (dataDigitadaInvalida("nData")){
+      estado.textContent = "Confira a data: digite no formato dd/mm/aaaa (ex.: 20/12/2026).";
+      estado.className = "estado erro";
+      return;
+    }
+    if (!lerDataISO("nData") || !item.horario || !item.quadra || !item.modalidade || !item.nome || !item.whatsapp){
       estado.textContent = "Preencha data, horário, quadra, modalidade, nome e WhatsApp para registrar.";
       estado.className = "estado erro";
       return;
@@ -1445,9 +1506,10 @@
 
   /* ---------- eventos ---------- */
   $("btnRecarregarTopo").addEventListener("click", recarregarAutomatico);
-  ["fData","fQuadra","fModalidade","fStatus"].forEach(function(id){
+  ["fQuadra","fModalidade","fStatus"].forEach(function(id){
     $(id).addEventListener("change", desenharTabela);
   });
+  $("fData").addEventListener("input", desenharTabela);
   $("fBusca").addEventListener("input", desenharTabela);
   $("btnLimparFiltros").addEventListener("click", function(){
     $("fData").value = ""; $("fQuadra").value = "";
@@ -1599,8 +1661,8 @@
     editandoCamp = c;
     $("cNome").value = c.nome;
     $("cModalidade").value = c.modalidade;
-    $("cInicio").value = dataISO(c.inicio);
-    $("cFim").value = dataISO(c.fim);
+    $("cInicio").value = dataISO(c.inicio) ? dataExibir(c.inicio) : "";
+    $("cFim").value = dataISO(c.fim) ? dataExibir(c.fim) : "";
     $("cInscricoes").value = ["Abertas","Fechadas","Encerradas"].indexOf(c.inscricoes) >= 0 ? c.inscricoes : "Fechadas";
     var statusValidos = ["Planejado","Em andamento","Finalizado","Cancelado"];
     $("cStatus").value = statusValidos.indexOf(c.status) >= 0 ? c.status : "Planejado";
@@ -1648,17 +1710,17 @@
     var dados = {
       nome: texto($("cNome").value),
       modalidade: texto($("cModalidade").value),
-      inicio: dataExibir($("cInicio").value),
-      fim: dataExibir($("cFim").value),
+      inicio: dataExibir(lerDataISO("cInicio")),
+      fim: dataExibir(lerDataISO("cFim")),
       inscricoes: $("cInscricoes").value,
       status: $("cStatus").value
     };
-    if (!dados.nome || !dados.modalidade || !$("cInicio").value || !$("cFim").value){
+    if (!dados.nome || !dados.modalidade || !lerDataISO("cInicio") || !lerDataISO("cFim")){
       estado.textContent = "Preencha campeonato, modalidade, data início e data fim.";
       estado.className = "estado erro";
       return;
     }
-    if ($("cFim").value < $("cInicio").value){
+    if (lerDataISO("cFim") < lerDataISO("cInicio")){
       estado.textContent = "A data fim está antes da data início. Confira as datas.";
       estado.className = "estado erro";
       return;
@@ -2625,11 +2687,12 @@
   }
 
   function filtrosRelatorioValidos(){
-    var ini = $("rDataInicial").value, fim = $("rDataFinal").value;
+    if (dataDigitadaInvalida("rDataInicial") || dataDigitadaInvalida("rDataFinal")) return false;
+    var ini = lerDataISO("rDataInicial"), fim = lerDataISO("rDataFinal");
     return !(ini && fim && ini > fim);
   }
   function agendamentosDoRelatorio(){
-    var ini = $("rDataInicial").value, fim = $("rDataFinal").value,
+    var ini = lerDataISO("rDataInicial"), fim = lerDataISO("rDataFinal"),
         status = $("rStatus").value, quadra = $("rQuadra").value;
     return ordenados(agendamentos).filter(function(a){
       var iso = dataISO(a.data);
@@ -2641,7 +2704,7 @@
     });
   }
   function descricaoFiltrosRelatorio(){
-    var ini = $("rDataInicial").value, fim = $("rDataFinal").value,
+    var ini = lerDataISO("rDataInicial"), fim = lerDataISO("rDataFinal"),
         status = $("rStatus").value, quadra = $("rQuadra").value, partes = [];
     if (ini && fim) partes.push("Período de " + dataExibir(ini) + " a " + dataExibir(fim));
     else if (ini) partes.push("A partir de " + dataExibir(ini));
@@ -2655,7 +2718,9 @@
     var el = $("contagemRelatorio");
     if (!el) return;
     if (!filtrosRelatorioValidos()){
-      el.textContent = "A data inicial está depois da data final — ajuste o período para baixar o relatório de agendamentos.";
+      el.textContent = (dataDigitadaInvalida("rDataInicial") || dataDigitadaInvalida("rDataFinal"))
+        ? "Confira as datas do período: digite no formato dd/mm/aaaa (ex.: 20/12/2026), ou deixe vazias para incluir todos."
+        : "A data inicial está depois da data final — ajuste o período para baixar o relatório de agendamentos.";
       return;
     }
     el.textContent = agendamentosDoRelatorio().length +
@@ -2665,7 +2730,9 @@
   function baixarRelatorioPDF(tipo){
     var estado = $("estadoRelatorio");
     if ((tipo === "agendamentos" || tipo === "completo") && !filtrosRelatorioValidos()){
-      estado.textContent = "A data inicial está depois da data final. Ajuste o período e tente de novo.";
+      estado.textContent = (dataDigitadaInvalida("rDataInicial") || dataDigitadaInvalida("rDataFinal"))
+        ? "Confira as datas do período: digite no formato dd/mm/aaaa (ex.: 20/12/2026), ou deixe vazias para incluir todos."
+        : "A data inicial está depois da data final. Ajuste o período e tente de novo.";
       estado.className = "estado erro";
       return;
     }
@@ -2729,8 +2796,11 @@
   $("btnPdfTreinos").addEventListener("click", function(){ baixarRelatorioPDF("treinos"); });
   $("btnPdfCompleto").addEventListener("click", function(){ baixarRelatorioPDF("completo"); });
   $("btnPdfListaAtual").addEventListener("click", baixarListaAtualPDF);
-  ["rDataInicial", "rDataFinal", "rStatus", "rQuadra"].forEach(function(id){
+  ["rStatus", "rQuadra"].forEach(function(id){
     $(id).addEventListener("change", atualizarContagemRelatorio);
+  });
+  ["rDataInicial", "rDataFinal"].forEach(function(id){
+    $(id).addEventListener("input", atualizarContagemRelatorio);
   });
 
   atualizarTudo();
