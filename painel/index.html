@@ -525,8 +525,8 @@
   <section class="bloco" aria-labelledby="titulo-campeonatos">
     <h2 id="titulo-campeonatos">Campeonatos</h2>
     <p>Gerencie os campeonatos da IPA PRIME. Eles ficam na aba <strong>Campeonatos</strong> da mesma planilha
-      (Campeonato, Modalidade, Data início, Data fim, Inscrições, Status) e seguem a mesma regra do resto
-      do painel: com a conexão automática ativa, lê e grava direto; sem ela, funciona no copiar e colar.</p>
+      (Campeonato, Modalidade, Data início, Data fim, Inscrições, Status) e são buscados automaticamente
+      ao abrir o painel. Com a conexão automática ativa, cadastrar e editar aqui grava direto na planilha.</p>
 
     <h3 id="titulo-form-camp">Cadastrar campeonato</h3>
     <form id="formCampeonato" novalidate>
@@ -566,21 +566,9 @@
       <p class="estado" id="estadoFormCamp" role="status" aria-live="polite"></p>
     </form>
 
-    <h3>Carregar da planilha (copiar e colar)</h3>
-    <p class="miudo">Abra a aba <strong>Campeonatos</strong>, selecione tudo (<code>Ctrl+A</code>), copie
-      (<code>Ctrl+C</code>) e cole abaixo. Quando a conexão automática responde pelos campeonatos, eles já são
-      buscados sozinhos junto com os agendamentos ao abrir o painel.</p>
-    <label class="rotulo" for="colarCampeonatos">Colar dados da aba Campeonatos</label>
-    <textarea id="colarCampeonatos" placeholder="Cole aqui o conteúdo copiado da aba Campeonatos (com ou sem a linha de títulos)…" spellcheck="false"></textarea>
-    <div class="linha-botoes">
-      <button type="button" class="btn btn-primario" id="btnColarCamp">Carregar campeonatos colados</button>
-      <button type="button" class="btn btn-suave" id="btnLimparCamp">Limpar lista</button>
-    </div>
-    <p class="estado" id="estadoColarCamp" role="status" aria-live="polite"></p>
-
     <div class="vazio" id="vazioCamp">
       <p class="grande">Nenhum campeonato cadastrado ainda</p>
-      <p>Cadastre o primeiro no formulário acima ou cole os dados da aba Campeonatos.</p>
+      <p id="vazioCampTexto">Cadastre o primeiro no formulário acima.</p>
     </div>
     <table id="tabelaCamp" class="oculto">
       <thead>
@@ -1152,14 +1140,12 @@
         definirVazio("Nenhum agendamento no banco de dados ainda",
           "A planilha respondeu, mas ainda não há horários registrados. Registre o primeiro no formulário “Novo agendamento”, mais abaixo nesta página.");
         atualizarTudo();
-        carregarCampeonatosDoScript().then(function(qtd){
-          $("estadoColarCamp").textContent = qtd
-            ? qtd + " campeonato(s) carregado(s) da aba Campeonatos automaticamente."
-            : "Aba Campeonatos buscada automaticamente: nenhum campeonato cadastrado ainda.";
-          $("estadoColarCamp").className = "estado ok";
+        carregarCampeonatosDoScript().then(function(){
+          $("vazioCampTexto").textContent = "Cadastre o primeiro no formulário acima.";
         }).catch(function(){
-          $("estadoColarCamp").textContent = "Os campeonatos não vieram pela conexão automática — dá para carregar pelo copiar e colar aqui embaixo.";
-          $("estadoColarCamp").className = "estado";
+          if (!campeonatos.length){
+            $("vazioCampTexto").textContent = "Não consegui buscar os campeonatos da planilha agora — recarregue o painel pelo botão no topo para tentar de novo.";
+          }
         });
         carregarTreinosDoScript().then(function(qtd){
           $("estadoColarTreinos").textContent = qtd
@@ -1554,43 +1540,6 @@
     if (n.indexOf("encerrad") === 0) return "Encerradas";
     return texto(s) || "Fechadas";
   }
-  function analisarColadoCamp(bruto){
-    var linhas = bruto.replace(/\r\n?/g,"\n").split("\n").filter(function(l){ return l.trim() !== ""; });
-    if (!linhas.length) return null;
-    var primeira = linhas[0];
-    var sep = primeira.indexOf("\t") >= 0 ? "\t"
-            : (primeira.split(";").length > primeira.split(",").length ? ";" : ",");
-    var grade = linhas.map(function(l){ return dividirLinhaCSV(l, sep).map(texto); });
-    var mapa = {nome:0,modalidade:1,inicio:2,fim:3,inscricoes:4,status:5};
-    var cab = grade[0].map(semAcento);
-    var ehCabecalho = cab.some(function(c){
-      return c === "campeonato" || c === "modalidade" || c === "inscricoes" || c === "status";
-    });
-    if (ehCabecalho){
-      mapa = {nome:-1,modalidade:-1,inicio:-1,fim:-1,inscricoes:-1,status:-1};
-      cab.forEach(function(c, i){
-        if (c === "campeonato" || c === "nome") mapa.nome = i;
-        else if (c === "modalidade") mapa.modalidade = i;
-        else if (c === "data inicio" || c === "inicio") mapa.inicio = i;
-        else if (c === "data fim" || c === "fim" || c === "data final") mapa.fim = i;
-        else if (c === "inscricoes") mapa.inscricoes = i;
-        else if (c === "status" || c === "situacao") mapa.status = i;
-      });
-      grade = grade.slice(1);
-    }
-    function pegar(linha, idx){ return idx >= 0 && idx < linha.length ? linha[idx] : ""; }
-    return grade.map(function(linha, i){
-      return {
-        nome: pegar(linha, mapa.nome),
-        modalidade: pegar(linha, mapa.modalidade),
-        inicio: dataPlanilha(pegar(linha, mapa.inicio)),
-        fim: dataPlanilha(pegar(linha, mapa.fim)),
-        inscricoes: normalizarInscricoes(pegar(linha, mapa.inscricoes)),
-        status: pegar(linha, mapa.status) || "Planejado",
-        linha: i + 2
-      };
-    }).filter(function(c){ return c.nome || c.modalidade; });
-  }
   function itemCampDoScript(obj, i){
     var m = {};
     Object.keys(obj || {}).forEach(function(k){ m[semAcento(k).replace(/\s+/g,"")] = obj[k]; });
@@ -1754,39 +1703,6 @@
           ? "Para valer na planilha, copie os campeonatos atualizados abaixo e cole na aba Campeonatos."
           : "Para valer na planilha, copie as linhas novas abaixo e cole na aba Campeonatos."));
     }
-  });
-  $("btnColarCamp").addEventListener("click", function(){
-    var estado = $("estadoColarCamp");
-    var bruto = $("colarCampeonatos").value;
-    if (!bruto.trim()){
-      estado.textContent = "Cole primeiro o conteúdo da aba Campeonatos no campo acima.";
-      estado.className = "estado erro";
-      return;
-    }
-    var lista = analisarColadoCamp(bruto);
-    if (!lista){
-      estado.textContent = "Não reconheci campeonatos nesse texto. Confira se copiou a aba Campeonatos inteira (Ctrl+A, Ctrl+C) e cole de novo.";
-      estado.className = "estado erro";
-      return;
-    }
-    campeonatos = lista;
-    carregouBaseCamp = true;
-    campFonteServidor = false;
-    sairEdicaoCamp();
-    estado.textContent = lista.length
-      ? lista.length + " campeonato(s) carregado(s) do texto colado."
-      : "A aba Campeonatos está vazia por enquanto — nenhum campeonato cadastrado ainda. Cadastre o primeiro no formulário acima.";
-    estado.className = "estado ok";
-    desenharCampeonatos();
-  });
-  $("btnLimparCamp").addEventListener("click", function(){
-    campeonatos = [];
-    carregouBaseCamp = false;
-    campFonteServidor = false;
-    $("colarCampeonatos").value = "";
-    $("estadoColarCamp").textContent = "";
-    sairEdicaoCamp();
-    desenharCampeonatos();
   });
   $("btnCopiarCamp").addEventListener("click", function(){
     copiarTexto($("saidaCamp").value, $("saidaCamp"), $("estadoExportarCamp"),
