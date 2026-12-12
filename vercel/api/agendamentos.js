@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 function authed(req){const eu=process.env.PANEL_USER||'admin',ep=process.env.PANEL_PASSWORD||'admin';const t=crypto.createHmac('sha256',ep).update(eu).digest('hex');return (req.headers.cookie||'').includes('ipa_session='+t);}
 function normData(v){if(!v)return '';const s=String(v).trim();let m=s.match(/(\d{2})\/(\d{2})\/(\d{4})/);if(m)return m[3]+'-'+m[2]+'-'+m[1];const d=new Date(s);if(!isNaN(d)){const p=new Date(d.getTime()+3*3600*1000);return p.toISOString().slice(0,10);}return s;}
-function normHora(v){if(!v)return '';const s=String(v).trim();let m=s.match(/(\d{1,2}):(\d{2})/);if(m && !s.includes('GMT'))return m[1].padStart(2,'0')+':'+m[2];const d=new Date(s);if(!isNaN(d)){let mins=d.getUTCHours()*60+d.getUTCMinutes()+186;mins=((mins%1440)+1440)%1440;return String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');}return s;}
+function normHora(v){if(!v)return '';const s=String(v).trim();let m=s.match(/(\d{1,2}):(\d{2})/);if(m && !s.includes('GMT'))return m[1].padStart(2,'0')+':'+m[2];const d=new Date(s);if(!isNaN(d)){let mins=Math.round((d.getUTCHours()*60+d.getUTCMinutes())/30)*30;mins=((mins%1440)+1440)%1440;return String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');}return s;}
 export default async function handler(req,res){
  const url=process.env.APPS_SCRIPT_URL;
  if(!url)return res.status(500).json({ok:false,error:'APPS_SCRIPT_URL não configurada'});
