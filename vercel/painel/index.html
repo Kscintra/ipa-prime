@@ -856,10 +856,10 @@
 <div class="fundo-confirmacao oculto" id="confirmacaoApagar">
   <div class="cartao-confirmacao" role="alertdialog" aria-modal="true"
        aria-labelledby="tituloConfirmacaoApagar" aria-describedby="textoConfirmacaoApagar">
-    <h2 id="tituloConfirmacaoApagar">Apagar agendamento?</h2>
+    <h2 id="tituloConfirmacaoApagar">Apagar do painel?</h2>
     <p id="textoConfirmacaoApagar"></p>
-    <p class="miudo">Ele sai da lista e do banco de dados (planilha). Não dá para desfazer.</p>
-    <p class="estado erro" id="erroConfirmacaoApagar" role="alert" aria-live="polite"></p>
+    <p class="miudo">Apaga <strong>só aqui no painel</strong> — o agendamento continua na planilha.
+      Ele não volta na atualização automática, mas reaparece se a página for recarregada.</p>
     <div class="linha-botoes">
       <button type="button" class="btn btn-suave" id="btnVoltarApagar">Voltar</button>
       <button type="button" class="btn btn-apagar" id="btnConfirmarApagar">Apagar</button>
@@ -882,7 +882,9 @@
   var ultimaConferenciaMs = 0;
   var gravacoesEmAndamento = 0; // não conferir no meio de uma gravação no servidor
   var chavesNovas = {}; // agendamentos recém-chegados, destacados na lista
-  var chavesApagadas = {}; // recém-apagados aqui: não anunciar como "novo" se voltarem numa conferência
+  var apagadosNoPainel = {}; // apagados só da lista do painel (lixeira): chave -> quantidade.
+  // Não apaga da planilha; fica escondido enquanto o painel estiver aberto
+  // (a atualização automática não traz de volta) e reaparece ao recarregar a página.
 
   function $(id){ return document.getElementById(id); }
   function texto(v){ return (v === null || v === undefined) ? "" : String(v).trim(); }
@@ -1228,15 +1230,15 @@
         var lista = Array.isArray(dados) ? dados
           : (dados && (dados.agendamentos || dados.dados || dados.data) || null);
         if (!Array.isArray(lista)) throw new Error("formato inesperado");
-        agendamentos = lista.map(itemDoScript).filter(function(a){
+        agendamentos = filtrarApagadosNoPainel(lista.map(itemDoScript).filter(function(a){
           return a.data || a.nome || a.quadra || a.modalidade;
-        });
+        }));
         modoAutomatico = true;
         carregouBase = true;
         ultimaConferenciaMs = Date.now();
         mostrarIndicadorAtualizacao("Atualização automática ligada — novos agendamentos aparecem sozinhos. Última conferência às " + horaAgora() + " (confere a cada 20 segundos).");
         $("origemDados").textContent = agendamentos.length
-          ? "Dados carregados automaticamente do banco de dados: " + agendamentos.length + " agendamento(s) da planilha “IPA PRIME - Agendamentos”. Confirmar, cancelar e apagar (lixeira) aqui já grava de volta na planilha."
+          ? "Dados carregados automaticamente do banco de dados: " + agendamentos.length + " agendamento(s) da planilha “IPA PRIME - Agendamentos”. Confirmar e cancelar aqui já grava de volta na planilha; a lixeira apaga só da lista do painel."
           : "Dados carregados automaticamente do banco de dados: a planilha respondeu, mas ainda não há agendamentos registrados.";
         definirVazio("Nenhum agendamento no banco de dados ainda",
           "A planilha respondeu, mas ainda não há horários registrados. Registre o primeiro no formulário “Novo agendamento”, mais abaixo nesta página.");
@@ -1293,6 +1295,26 @@
     return [dataISO(a.data), horarioExibir(a.horario), numeroQuadra(a.quadra),
             semAcento(a.nome), a.whatsapp.replace(/\D/g,"")].join("|");
   }
+  function chaveIdentidadeAgendamento(a){
+    // Sem "Criado em": um agendamento recém-criado aqui ainda não tem
+    // esse campo igual ao da planilha, e a identidade precisa casar.
+    return chaveAgendamento(a) + "|" + semAcento(a.modalidade) + "|" +
+           texto(a.observacao);
+  }
+  // Esconde, de uma lista recém-buscada, os agendamentos apagados só no
+  // painel — na mesma quantidade apagada, para um agendamento idêntico
+  // que não foi apagado continuar aparecendo.
+  function filtrarApagadosNoPainel(lista){
+    var restantes = {};
+    Object.keys(apagadosNoPainel).forEach(function(c){
+      restantes[c] = apagadosNoPainel[c];
+    });
+    return lista.filter(function(a){
+      var c = chaveIdentidadeAgendamento(a);
+      if (restantes[c] > 0){ restantes[c]--; return false; }
+      return true;
+    });
+  }
   function assinaturaAgendamentos(lista){
     return lista.map(function(a){
       return chaveAgendamento(a) + "|" + a.status + "|" +
@@ -1346,9 +1368,9 @@
         var lista = Array.isArray(dados) ? dados
           : (dados && (dados.agendamentos || dados.dados || dados.data) || null);
         if (!Array.isArray(lista)) throw new Error("formato inesperado");
-        var novosDados = lista.map(itemDoScript).filter(function(a){
+        var novosDados = filtrarApagadosNoPainel(lista.map(itemDoScript).filter(function(a){
           return a.data || a.nome || a.quadra || a.modalidade;
-        });
+        }));
         var mudou = assinaturaAgendamentos(novosDados) !==
                     assinaturaAgendamentos(agendamentos);
         var novos = [];
@@ -1361,7 +1383,7 @@
           novosDados.forEach(function(a){
             var c = chaveAgendamento(a);
             if (contagem[c]) contagem[c]--;
-            else if (!(chavesApagadas[c] && Date.now() - chavesApagadas[c] < 180000)) novos.push(a);
+            else novos.push(a);
           });
         }
         agendamentos = novosDados;
@@ -1371,7 +1393,7 @@
         mostrarIndicadorAtualizacao("Atualização automática ligada — novos agendamentos aparecem sozinhos. Última conferência às " + horaAgora() + " (confere a cada 20 segundos).");
         if (!jaTinhaBase){
           $("origemDados").textContent = agendamentos.length
-            ? "Dados carregados automaticamente do banco de dados: " + agendamentos.length + " agendamento(s) da planilha “IPA PRIME - Agendamentos”. Confirmar, cancelar e apagar (lixeira) aqui já grava de volta na planilha."
+            ? "Dados carregados automaticamente do banco de dados: " + agendamentos.length + " agendamento(s) da planilha “IPA PRIME - Agendamentos”. Confirmar e cancelar aqui já grava de volta na planilha; a lixeira apaga só da lista do painel."
             : "Dados carregados automaticamente do banco de dados: a planilha respondeu, mas ainda não há agendamentos registrados.";
           definirVazio("Nenhum agendamento no banco de dados ainda",
             "A planilha respondeu, mas ainda não há horários registrados. Registre o primeiro no formulário “Novo agendamento”, mais abaixo nesta página.");
@@ -1415,20 +1437,8 @@
       status: novoStatus
     });
   }
-  // Apagar: o servidor exclui a linha do agendamento na planilha.
-  // Vão os mesmos dados de identificação do atualizarStatus, para ele
-  // achar a linha certa mesmo se a numeração tiver mudado.
-  function enviarExclusaoParaScript(item){
-    return enviarParaServidor({
-      acao: "excluir",
-      id: item.id,
-      linha: item.linha,
-      data: item.data, horario: item.horario, quadra: item.quadra,
-      modalidade: item.modalidade,
-      nome: item.nome, whatsapp: item.whatsapp,
-      status: item.status
-    });
-  }
+  // Apagar (lixeira) é só no painel: nenhum pedido de exclusão vai ao
+  // servidor e a linha continua na planilha. Ver apagarSomenteNoPainel.
 
   /* ---------- desenho da tela ---------- */
   function ordenados(lista){
@@ -1652,7 +1662,11 @@
     }
   }
 
-  /* ---------- apagar agendamento (lixeira) ---------- */
+  /* ---------- apagar agendamento (lixeira) — só no painel ---------- */
+  // A lixeira tira o agendamento da lista do painel e mais nada: não
+  // chama o servidor, não apaga da planilha e não precisa de nenhuma
+  // ação nova no Apps Script. Ele fica escondido enquanto o painel
+  // estiver aberto (filtrarApagadosNoPainel) e volta ao recarregar a página.
   var ICONE_LIXEIRA =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
@@ -1661,13 +1675,12 @@
     '<line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
   var itemParaApagar = null;
   var botaoLixeiraOrigem = null;
-  var apagandoAgora = false;
   function botaoLixeira(item){
     var b = document.createElement("button");
     b.type = "button";
     b.className = "btn-mini btn-lixeira";
     b.innerHTML = ICONE_LIXEIRA;
-    var rotulo = "Apagar agendamento de " + (item.nome || "sem nome") +
+    var rotulo = "Apagar do painel o agendamento de " + (item.nome || "sem nome") +
       " — " + dataExibir(item.data) +
       (horarioExibir(item.horario) ? " às " + horarioExibir(item.horario) : "");
     b.setAttribute("aria-label", rotulo);
@@ -1684,21 +1697,16 @@
       (numeroQuadra(item.quadra) ? ", Quadra " + numeroQuadra(item.quadra) : "") +
       (item.modalidade ? ", " + item.modalidade : "") +
       " (" + item.status + ").";
-    $("erroConfirmacaoApagar").textContent = "";
-    $("btnConfirmarApagar").disabled = false;
-    $("btnConfirmarApagar").textContent = "Apagar";
-    $("btnVoltarApagar").disabled = false;
     $("confirmacaoApagar").classList.remove("oculto");
     $("btnVoltarApagar").focus();
   }
   function fecharConfirmacaoApagar(){
-    if (apagandoAgora) return;
     $("confirmacaoApagar").classList.add("oculto");
     itemParaApagar = null;
     if (botaoLixeiraOrigem && document.contains(botaoLixeiraOrigem)) botaoLixeiraOrigem.focus();
     botaoLixeiraOrigem = null;
   }
-  function removerDaLista(item){
+  function apagarSomenteNoPainel(item){
     var i = agendamentos.indexOf(item);
     if (i < 0){
       var chave = chaveAgendamento(item);
@@ -1708,47 +1716,22 @@
       }
     }
     if (i >= 0) agendamentos.splice(i, 1);
-    chavesApagadas[chaveAgendamento(item)] = Date.now();
+    var identidade = chaveIdentidadeAgendamento(item);
+    apagadosNoPainel[identidade] = (apagadosNoPainel[identidade] || 0) + 1;
     delete chavesNovas[chaveAgendamento(item)];
   }
   function confirmarApagar(){
     var item = itemParaApagar;
-    if (!item || apagandoAgora) return;
+    if (!item) return;
+    apagarSomenteNoPainel(item);
+    $("confirmacaoApagar").classList.add("oculto");
+    itemParaApagar = null;
+    botaoLixeiraOrigem = null;
     var estado = $("estadoAcao");
-    if (modoAutomatico && podeGravarServidor()){
-      apagandoAgora = true;
-      $("btnConfirmarApagar").disabled = true;
-      $("btnConfirmarApagar").textContent = "Apagando…";
-      $("btnVoltarApagar").disabled = true;
-      $("erroConfirmacaoApagar").textContent = "";
-      enviarExclusaoParaScript(item).then(function(){
-        apagandoAgora = false;
-        removerDaLista(item);
-        $("confirmacaoApagar").classList.add("oculto");
-        itemParaApagar = null;
-        botaoLixeiraOrigem = null;
-        estado.textContent = "Pronto: agendamento de " + (item.nome || "sem nome") +
-          " apagado e removido do banco de dados (planilha).";
-        estado.className = "estado ok";
-        atualizarTudo();
-      }).catch(function(){
-        apagandoAgora = false;
-        $("btnConfirmarApagar").disabled = false;
-        $("btnConfirmarApagar").textContent = "Apagar";
-        $("btnVoltarApagar").disabled = false;
-        $("erroConfirmacaoApagar").textContent =
-          "Não consegui apagar no banco de dados agora. O agendamento NÃO foi apagado — confira a conexão pelo botão “Recarregar agendamentos” no topo e tente de novo.";
-      });
-    } else {
-      removerDaLista(item);
-      $("confirmacaoApagar").classList.add("oculto");
-      itemParaApagar = null;
-      botaoLixeiraOrigem = null;
-      estado.textContent = "Agendamento de " + (item.nome || "sem nome") +
-        " apagado aqui no painel. Para valer na planilha, copie a tabela atualizada no bloco “Devolver para a planilha” abaixo e cole na aba Agendamentos — se sobrar uma linha repetida no final da planilha depois de colar, apague essa última linha.";
-      estado.className = "estado ok";
-      atualizarTudo();
-    }
+    estado.textContent = "Pronto: agendamento de " + (item.nome || "sem nome") +
+      " apagado do painel. Ele continua na planilha e reaparece se a página for recarregada.";
+    estado.className = "estado ok";
+    atualizarTudo();
   }
   $("btnVoltarApagar").addEventListener("click", fecharConfirmacaoApagar);
   $("btnConfirmarApagar").addEventListener("click", confirmarApagar);
@@ -3206,6 +3189,7 @@
     autenticado = false;
     pararAtualizacaoAutomatica();
     chavesNovas = {};
+    apagadosNoPainel = {};
     $("avisoNovoAgendamento").classList.add("oculto");
     fetch("/api/logout", { method: "POST", credentials: "same-origin" }).catch(function(){});
     agendamentos = [];
