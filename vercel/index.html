@@ -43,6 +43,7 @@ section{padding:48px 0 4px;scroll-margin-top:70px}
   border-radius:999px;border:2px solid transparent;font:inherit;font-weight:800;font-size:.98rem;cursor:pointer;
   text-decoration:none;transition:background .15s ease}
 .btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.65;cursor:wait;transform:none}
 .btn-primary{background:var(--accent);color:#fff}
 .btn-primary:hover{background:var(--accent-d)}
 .btn-ghost{background:transparent;border-color:currentColor}
@@ -287,7 +288,7 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
 
   <section id="agendar">
     <h2>Agende seu <span class="hl">horário</span></h2>
-    <p class="lead">Preencha e envie pelo WhatsApp — ou use o <a href="https://alastre.com/ipaprime/"><b>Alastre oficial</b></a>.</p>
+    <p class="lead">Preencha e envie — seu pedido vai direto para a equipe confirmar. Ou use o <a href="https://alastre.com/ipaprime/"><b>Alastre oficial</b></a>.</p>
 
     <div class="panel">
       <form id="form" novalidate>
@@ -321,19 +322,19 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
           <label for="obs">Observação <span style="color:var(--muted);font-weight:500">(opcional)</span></label>
           <textarea id="obs" placeholder="Ex.: turma de 4 pessoas, primeira vez..."></textarea>
         </div>
-        <button class="btn btn-primary" type="submit" style="width:100%">Agendar</button>
+        <button class="btn btn-primary" type="submit" id="submitBtn" style="width:100%">Agendar horário</button>
         <p class="hint" id="formError" role="alert" style="color:var(--red);font-weight:700"></p>
       </form>
     </div>
 
     <div class="panel result" id="result" aria-live="polite">
-      <h3>Confira e envie</h3>
+      <h3 id="resultTitle">Pedido enviado!</h3>
       <dl id="summary"></dl>
       <div class="actions">
-        <a class="btn btn-whats" id="whatsSend" href="https://wa.me/5514982123454">Enviar no WhatsApp</a>
+        <a class="btn btn-whats" id="whatsSend" href="https://wa.me/5514982123454" style="display:none">Enviar no WhatsApp</a>
         <a class="btn btn-ghost" href="https://alastre.com/ipaprime/">Agendar no Alastre</a>
       </div>
-      <p class="hint">A confirmação vem da equipe pelo WhatsApp.</p>
+      <p class="hint" id="resultHint">Seu horário entrou como pendente — a confirmação vem da equipe pelo WhatsApp.</p>
     </div>
   </section>
 
@@ -590,8 +591,53 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
       (obs ? '\nObservação: ' + obs : '');
     $('whatsSend').href = 'https://wa.me/5514982123454?text=' + encodeURIComponent(msg);
 
-    $('result').classList.add('show');
-    $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Envia direto para o servidor (rota da Vercel), que grava na
+    // planilha IPA PRIME - Agendamentos como Pendente. A URL do
+    // Apps Script fica só no servidor, nunca no código do cliente.
+    var btn = $('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+    $('result').classList.remove('show');
+
+    fetch('/api/agendamentos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        data: data,
+        horario: hora,
+        quadra: quadra,
+        modalidade: modalidade,
+        nome: nome,
+        whatsapp: whats,
+        status: 'Pendente',
+        criadoEm: new Date().toISOString(),
+        observacao: obs
+      })
+    }).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json().catch(function(){ return {}; });
+    }).then(function(out){
+      if (out && out.ok === false) throw new Error(out.error || 'Falha no envio');
+      $('resultTitle').textContent = 'Pedido enviado!';
+      $('resultHint').textContent = 'Seu horário entrou como pendente — a confirmação vem da equipe pelo WhatsApp.';
+      $('whatsSend').style.display = 'none';
+      $('result').classList.add('show');
+      $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      toast('Agendamento enviado! Aguarde a confirmação da equipe.');
+      $('form').reset();
+      $('quadra').value = 'Quadra 1';
+    }).catch(function(){
+      // Sem a rota (ex.: prévia ou GitHub Pages): não perde o pedido,
+      // oferece o envio pelo WhatsApp de atendimento.
+      $('resultTitle').textContent = 'Confira e envie pelo WhatsApp';
+      $('resultHint').textContent = 'Não foi possível registrar automaticamente agora. Toque em "Enviar no WhatsApp" para mandar seu pedido para a equipe.';
+      $('whatsSend').style.display = '';
+      $('result').classList.add('show');
+      $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = 'Agendar horário';
+    });
   });
 })();
 </script>
