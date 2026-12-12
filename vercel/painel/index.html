@@ -201,6 +201,18 @@
     td.detalhe-inscritos{display:block;border-radius:10px;padding:10px 12px;margin-top:6px}
     td.detalhe-inscritos::before{display:none}
   }
+  /* ---------- relatórios em PDF ---------- */
+  .relatorios-lista{margin-top:14px;border-top:1px solid var(--line)}
+  .relatorio-linha{display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:14px 0;border-bottom:1px solid var(--line)}
+  .relatorio-linha h3{margin:0 0 3px}
+  .relatorio-linha p{margin:0;color:var(--muted);font-size:.95rem}
+  .relatorio-linha .btn{flex:none}
+  @media (max-width:620px){
+    .relatorio-linha{align-items:stretch;flex-direction:column;gap:10px}
+    .relatorio-linha .btn{width:100%}
+  }
+
   /* ---------- login ---------- */
   .tela-login{
     min-height:100vh; min-height:100dvh;
@@ -266,6 +278,7 @@
       <a class="btn btn-contorno" href="https://alastre.com/ipaprime/" target="_blank" rel="noopener">Agendamento oficial</a>
       <a class="btn btn-contorno" href="https://maps.apple/p/s06XrHIutA_pKQ" target="_blank" rel="noopener">Como chegar</a>
       <button type="button" class="btn btn-contorno" id="btnRecarregarTopo">Recarregar agendamentos</button>
+      <a class="btn btn-contorno" href="#bloco-relatorios">Relatórios em PDF</a>
       <button type="button" class="btn btn-contorno" id="btnSair">Sair</button>
     </div>
   </div>
@@ -306,6 +319,10 @@
     <label class="rotulo" for="fBusca">Buscar por nome ou WhatsApp</label>
     <input type="search" id="fBusca" placeholder="Digite parte do nome ou do número…">
     <p class="miudo" id="contagemFiltro" style="margin-top:10px"></p>
+    <div class="linha-botoes">
+      <button type="button" class="btn btn-primario" id="btnPdfListaAtual">Baixar esta lista em PDF</button>
+    </div>
+    <p class="miudo">O PDF desta lista respeita os filtros escolhidos acima. Para relatórios por período, resumo, campeonatos, treinos ou o relatório completo, use o bloco <a href="#bloco-relatorios"><strong>Relatórios em PDF</strong></a> logo abaixo de “Novo agendamento”.</p>
 
     <div class="vazio" id="vazio">
       <p class="grande" id="vazioTitulo">Carregando agendamentos…</p>
@@ -379,6 +396,79 @@
     </form>
   </section>
 
+  <!-- Relatórios em PDF -->
+  <section class="bloco" id="bloco-relatorios" aria-labelledby="titulo-relatorios">
+    <h2 id="titulo-relatorios">Relatórios em PDF</h2>
+    <p>Baixe os relatórios do painel em PDF, gerados na hora com os dados que estão carregados aqui.
+      Para o relatório de agendamentos e o relatório completo, escolha o período, o status e a quadra abaixo —
+      deixe as datas vazias para incluir todos os agendamentos.</p>
+
+    <div class="form-grid">
+      <label>Data inicial
+        <input type="date" id="rDataInicial">
+      </label>
+      <label>Data final
+        <input type="date" id="rDataFinal">
+      </label>
+      <label>Status
+        <select id="rStatus">
+          <option value="">Todos</option>
+          <option value="Pendente">Pendente</option>
+          <option value="Confirmado">Confirmado</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </label>
+      <label>Quadra
+        <select id="rQuadra">
+          <option value="">Todas</option>
+          <option value="1">Quadra 1</option>
+          <option value="2">Quadra 2</option>
+          <option value="3">Quadra 3</option>
+        </select>
+      </label>
+    </div>
+    <p class="miudo" id="contagemRelatorio" style="margin-top:10px"></p>
+
+    <div class="relatorios-lista">
+      <div class="relatorio-linha">
+        <div>
+          <h3>Agendamentos</h3>
+          <p>Lista de agendamentos no período, status e quadra escolhidos, em ordem de data e horário.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfAgendamentos">Baixar PDF</button>
+      </div>
+      <div class="relatorio-linha">
+        <div>
+          <h3>Resumo geral</h3>
+          <p>Totais por status, quadra, modalidade e mês, com todos os agendamentos carregados no painel.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfResumo">Baixar PDF</button>
+      </div>
+      <div class="relatorio-linha">
+        <div>
+          <h3>Campeonatos</h3>
+          <p>Campeonatos cadastrados, com modalidade, datas, inscrições e status.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfCampeonatos">Baixar PDF</button>
+      </div>
+      <div class="relatorio-linha">
+        <div>
+          <h3>Treinos e inscrições</h3>
+          <p>Grade de treinos por modalidade, com professor, vagas e inscritos. Linhas de simulação vêm marcadas no PDF.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfTreinos">Baixar PDF</button>
+      </div>
+      <div class="relatorio-linha">
+        <div>
+          <h3>Relatório completo</h3>
+          <p>Resumo geral, agendamentos do período escolhido, campeonatos e treinos em um único PDF.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfCompleto">Baixar PDF completo</button>
+      </div>
+    </div>
+    <p class="estado" id="estadoRelatorio" role="status" aria-live="polite"></p>
+  </section>
+
   <!-- Aulas de futevôlei -->
   <section class="bloco" aria-labelledby="titulo-aulas">
     <h2 id="titulo-aulas">Aulas de Futevôlei — Prof. Gui Godoy</h2>
@@ -415,81 +505,6 @@
         <label>Quinta<input type="text" class="editar-dia" data-dia="2" value="7h, 9h, 10h, 17h30, 18h30, 19h30"></label>
         <label>Sábado<input type="text" class="editar-dia" data-dia="3" value="8h, 16h"></label>
       </div>
-    </details>
-  </section>
-
-  <!-- Ligação automática com o banco de dados -->
-  <section class="bloco" aria-labelledby="titulo-ligacao">
-    <h2 id="titulo-ligacao">Banco de dados</h2>
-    <p>Os agendamentos ficam guardados na planilha <strong>“IPA PRIME - Agendamentos”</strong>, na aba
-      <strong>Agendamentos</strong> (Data, Horário, Quadra, Modalidade, Nome, WhatsApp, Status, Criado em, Observação) — sem coluna de unidade, porque só existe uma localidade: Isaltino do Amaral Carvalho, 39, Jaú/SP.</p>
-    <p><strong>Este painel carrega sozinho ao abrir:</strong> ele busca os agendamentos na rota
-      <code>/api/agendamentos</code> do servidor (Vercel), que lê a planilha por você — o endereço do
-      Apps Script fica guardado só no servidor e <strong>não aparece nesta página</strong>. Confirmar,
-      cancelar e registrar um agendamento novo também gravam de volta pela mesma rota, direto na planilha.
-      Não precisa colar endereço nenhum.</p>
-    <p class="estado" id="estadoConexao" role="status" aria-live="polite">Carregando os agendamentos do banco de dados…</p>
-    <div class="linha-botoes">
-      <button type="button" class="btn btn-primario" id="btnRecarregarApi">Recarregar agendamentos</button>
-      <a class="btn btn-suave" href="https://docs.google.com/spreadsheets/d/1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s/edit" target="_blank" rel="noopener">Abrir planilha</a>
-    </div>
-
-    <details>
-      <summary>Plano B — se não carregar sozinho neste endereço</summary>
-      <p class="miudo">A rota <code>/api/agendamentos</code> existe no servidor da Vercel. Abrindo o painel por
-        outro endereço (por exemplo, a prévia aqui do Muse ou o GitHub Pages), ela não responde — aí dá para
-        trabalhar do jeito antigo: colando o endereço do Apps Script ou copiando e colando os dados da planilha.
-        No link da Vercel, nada disso é necessário.</p>
-
-    <div class="grid-2">
-      <div>
-        <h3>Modo automático (com Apps Script)</h3>
-        <label class="rotulo" for="urlScript">Endereço do Apps Script</label>
-        <input type="url" id="urlScript" placeholder="Cole aqui o endereço do Apps Script (termina em /exec)" autocomplete="off" spellcheck="false">
-        <p class="miudo">Fica guardado só nesta sessão do painel. Guarde esse endereço como uma senha:
-          quem tiver ele consegue ver e alterar os agendamentos.</p>
-        <div class="linha-botoes">
-          <button type="button" class="btn btn-primario" id="btnConectar">Conectar e carregar</button>
-          <button type="button" class="btn btn-suave oculto" id="btnRecarregar">Recarregar da planilha</button>
-        </div>
-        <p class="estado" id="estadoScript" role="status" aria-live="polite"></p>
-
-        <details>
-          <summary>Como instalar o Apps Script (uma vez só)</summary>
-          <ol class="passos">
-            <li>Abra a planilha pelo botão <strong>Abrir planilha</strong> no topo desta página.</li>
-            <li>No menu da planilha, clique em <strong>Extensões → Apps Script</strong>.</li>
-            <li>Apague o código que aparecer e cole o código abaixo. Depois clique em salvar (ícone de disquete).</li>
-            <li>Clique em <strong>Implantar → Nova implantação</strong>, escolha o tipo <strong>App da Web</strong>,
-              em “Executar como” deixe <strong>Eu</strong> e em “Quem pode acessar” escolha <strong>Qualquer pessoa</strong>.</li>
-            <li>Autorize o acesso quando o Google pedir e copie o endereço que termina em <code>/exec</code>.</li>
-            <li>Cole esse endereço no campo acima e clique em <strong>Conectar e carregar</strong>.</li>
-          </ol>
-          <label class="rotulo" for="codigoScript">Código para colar no Apps Script</label>
-          <textarea class="codigo" id="codigoScript" readonly rows="14" spellcheck="false"></textarea>
-          <div class="linha-botoes">
-            <button type="button" class="btn btn-suave" id="btnCopiarCodigo">Copiar código</button>
-          </div>
-          <p class="estado" id="estadoCodigo" role="status" aria-live="polite"></p>
-        </details>
-      </div>
-
-      <div>
-        <h3>Modo copiar e colar (sem Apps Script)</h3>
-        <ol class="passos">
-          <li>Abra a planilha e entre na aba <strong>Agendamentos</strong>.</li>
-          <li>Selecione tudo (<code>Ctrl+A</code>) e copie (<code>Ctrl+C</code>).</li>
-          <li>Cole no campo abaixo e clique em <strong>Carregar dados colados</strong>.</li>
-        </ol>
-        <label class="rotulo" for="colarDados">Colar dados da planilha</label>
-        <textarea id="colarDados" placeholder="Cole aqui o conteúdo copiado da aba Agendamentos (com ou sem a linha de títulos)…" spellcheck="false"></textarea>
-        <div class="linha-botoes">
-          <button type="button" class="btn btn-primario" id="btnColar">Carregar dados colados</button>
-          <button type="button" class="btn btn-suave" id="btnLimpar">Limpar painel</button>
-        </div>
-        <p class="estado" id="estadoColar" role="status" aria-live="polite"></p>
-      </div>
-    </div>
     </details>
   </section>
 
@@ -754,7 +769,7 @@
     <ol class="passos">
       <li>Na aba <strong>Agendamentos</strong>, apague a coluna <strong>Unidade</strong> (a última, coluna J), se ela ainda existir. Os agendamentos continuam os mesmos — todos são deste endereço.</li>
       <li>Exclua a aba <strong>Unidades</strong> inteira (é onde ficavam as unidades simuladas Centro e Bairro, que não existem).</li>
-      <li>Recole o código atualizado do Apps Script (em “Como instalar o Apps Script”, dentro do Plano B no bloco Banco de dados) e faça uma nova implantação — o código novo já não lê nem grava unidade.</li>
+      <li>Confira se o Apps Script implantado é a versão atual, que já não lê nem grava unidade.</li>
     </ol>
     <p class="miudo">Enquanto a limpeza não é feita, nada quebra: dados antigos colados aqui com a coluna
       Unidade são lidos normalmente, a coluna é ignorada e a tabela devolvida para a planilha já sai sem ela.</p>
@@ -770,7 +785,7 @@
   var COLUNAS = ["Data","Horário","Quadra","Modalidade","Nome","WhatsApp","Status","Criado em","Observação"];
   var agendamentos = [];   // cada item: {data,horario,quadra,modalidade,nome,whatsapp,status,criadoEm,observacao,linha}
   var modoAutomatico = false;
-  var fonteAutomatica = null; // "api" (/api/agendamentos no servidor) ou "script" (plano B manual)
+  var fonteAutomatica = null; // "api" quando a rota /api/agendamentos respondeu
   var carregouBase = false; // true quando os dados vieram da planilha (automático ou colar)
 
   function $(id){ return document.getElementById(id); }
@@ -999,58 +1014,7 @@
     return campos;
   }
 
-  function analisarColado(bruto){
-    var linhas = bruto.replace(/\r\n?/g,"\n").split("\n").filter(function(l){ return l.trim() !== ""; });
-    if (!linhas.length) return null;
-    var primeira = linhas[0];
-    var sep = primeira.indexOf("\t") >= 0 ? "\t"
-            : (primeira.split(";").length > primeira.split(",").length ? ";" : ",");
-    var grade = linhas.map(function(l){ return dividirLinhaCSV(l, sep).map(texto); });
-
-    // mapa coluna -> índice, pelo cabeçalho se houver; senão ordem padrão da aba
-    var mapa = {data:0,horario:1,quadra:2,modalidade:3,nome:4,whatsapp:5,status:6,criadoEm:7,observacao:8};
-    var cab = grade[0].map(semAcento);
-    var ehCabecalho = cab.some(function(c){
-      return c === "data" || c === "nome" || c === "quadra" || c === "status" || c === "whatsapp";
-    });
-    if (ehCabecalho){
-      mapa = {data:-1,horario:-1,quadra:-1,modalidade:-1,nome:-1,whatsapp:-1,status:-1,criadoEm:-1,observacao:-1}; // coluna Unidade antiga, se vier colada, e ignorada
-      cab.forEach(function(c, i){
-        if (c === "data") mapa.data = i;
-        else if (c === "horario" || c === "hora") mapa.horario = i;
-        else if (c === "quadra") mapa.quadra = i;
-        else if (c === "modalidade") mapa.modalidade = i;
-        else if (c === "nome" || c === "cliente") mapa.nome = i;
-        else if (c === "whatsapp" || c === "telefone" || c === "celular") mapa.whatsapp = i;
-        else if (c === "status" || c === "situacao") mapa.status = i;
-        else if (c === "criado em" || c === "criadoem" || c === "criacao") mapa.criadoEm = i;
-        else if (c === "observacao" || c === "obs") mapa.observacao = i;
-      });
-      grade = grade.slice(1);
-    }
-    function pegar(linha, idx){ return idx >= 0 && idx < linha.length ? linha[idx] : ""; }
-    return grade.map(function(linha, i){
-      return {
-        data: dataPlanilha(pegar(linha, mapa.data)),
-        horario: horarioExibir(pegar(linha, mapa.horario)),
-        quadra: pegar(linha, mapa.quadra),
-        modalidade: pegar(linha, mapa.modalidade),
-        nome: pegar(linha, mapa.nome),
-        whatsapp: pegar(linha, mapa.whatsapp),
-        status: normalizarStatus(pegar(linha, mapa.status)),
-        criadoEm: pegar(linha, mapa.criadoEm),
-        observacao: pegar(linha, mapa.observacao),
-        linha: i + 2
-      };
-    }).filter(function(a){
-      return a.data || a.nome || a.quadra || a.modalidade;
-    });
-  }
-
-  /* ---------- Apps Script ---------- */
-  function urlScript(){
-    return texto($("urlScript").value);
-  }
+  /* ---------- servidor (/api/agendamentos) ---------- */
   function itemDoScript(obj, i){
     var m = {};
     Object.keys(obj || {}).forEach(function(k){ m[semAcento(k).replace(/\s+/g,"")] = obj[k]; });
@@ -1068,17 +1032,16 @@
       linha: m.linha || m.row || (i + 2)
     };
   }
-  // Grava no servidor: pela rota /api/agendamentos (o endereço do Apps Script
-  // fica só no servidor) ou, no plano B, direto no Apps Script colado à mão.
+  // Grava no servidor pela rota /api/agendamentos — o endereço do Apps Script
+  // fica só no servidor e não aparece nesta página.
   function podeGravarServidor(){
-    return fonteAutomatica === "api" || (fonteAutomatica === "script" && !!urlScript());
+    return fonteAutomatica === "api";
   }
   function enviarParaServidor(payload){
-    var viaApi = fonteAutomatica === "api";
-    return fetch(viaApi ? "/api/agendamentos" : urlScript(), {
+    return fetch("/api/agendamentos", {
       method: "POST",
-      // text/plain evita a checagem prévia (CORS) que o Apps Script não responde
-      headers: { "Content-Type": viaApi ? "application/json" : "text/plain;charset=utf-8" },
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     }).then(function(r){
       if (!r.ok) throw new Error("resposta " + r.status);
@@ -1090,17 +1053,12 @@
   }
   function buscarDoServidor(acao){
     // acao vazia = agendamentos; "campeonatos"/"treinos" pedem as outras abas
-    var url;
-    if (fonteAutomatica === "api"){
-      url = "/api/agendamentos" + (acao ? "?acao=" + encodeURIComponent(acao) : "");
-    } else {
-      var base = urlScript();
-      url = base + (base.indexOf("?") >= 0 ? "&" : "?") + "acao=" + encodeURIComponent(acao || "listar");
-    }
+    var url = "/api/agendamentos" + (acao ? "?acao=" + encodeURIComponent(acao) : "");
     var controle = ("AbortController" in window) ? new AbortController() : null;
     var relogio = controle ? setTimeout(function(){ controle.abort(); }, 25000) : null;
     return fetch(url, {
       method: "GET",
+      credentials: "same-origin",
       cache: "no-store",
       signal: controle ? controle.signal : undefined
     }).then(function(r){
@@ -1120,12 +1078,9 @@
   // O servidor (Vercel) lê a planilha; nenhum endereço do Apps Script
   // aparece nesta página. Confirmar/cancelar grava pela mesma rota.
   function carregarDaApi(){
-    var estado = $("estadoConexao");
     var fonteAnterior = fonteAutomatica;
     fonteAutomatica = "api";
-    estado.textContent = "Carregando os agendamentos do banco de dados…";
-    estado.className = "estado";
-    $("btnRecarregarApi").disabled = true;
+    $("origemDados").textContent = "Carregando os agendamentos do banco de dados…";
     $("btnRecarregarTopo").disabled = true;
     buscarDoServidor("")
       .then(function(dados){
@@ -1137,11 +1092,9 @@
         });
         modoAutomatico = true;
         carregouBase = true;
-        estado.textContent = agendamentos.length
-          ? "Conectado ao banco de dados: " + agendamentos.length + " agendamento(s) carregado(s) da planilha. Confirmar e cancelar aqui já grava de volta na planilha."
-          : "Conectado ao banco de dados: a planilha respondeu, mas ainda não há agendamentos registrados.";
-        estado.className = "estado ok";
-        $("origemDados").textContent = "Dados carregados automaticamente do banco de dados (planilha “IPA PRIME - Agendamentos”, via /api/agendamentos).";
+        $("origemDados").textContent = agendamentos.length
+          ? "Dados carregados automaticamente do banco de dados: " + agendamentos.length + " agendamento(s) da planilha “IPA PRIME - Agendamentos”. Confirmar e cancelar aqui já grava de volta na planilha."
+          : "Dados carregados automaticamente do banco de dados: a planilha respondeu, mas ainda não há agendamentos registrados.";
         definirVazio("Nenhum agendamento no banco de dados ainda",
           "A planilha respondeu, mas ainda não há horários registrados. Registre o primeiro no formulário “Novo agendamento”, mais abaixo nesta página.");
         atualizarTudo();
@@ -1166,95 +1119,25 @@
         });
       })
       .catch(function(){
-        fonteAutomatica = fonteAnterior === "api" ? null : fonteAnterior;
+        fonteAutomatica = fonteAnterior;
         if (carregouBase && agendamentos.length){
-          estado.textContent = "Não consegui recarregar do banco de dados agora — a rota /api/agendamentos não respondeu neste endereço. Continuo mostrando os dados já carregados; tente “Recarregar agendamentos” de novo daqui a pouco.";
-          estado.className = "estado erro";
+          $("estadoAcao").textContent = "Não consegui recarregar do banco de dados agora. Continuo mostrando os dados já carregados; tente “Recarregar agendamentos” no topo de novo daqui a pouco.";
+          $("estadoAcao").className = "estado erro";
+          $("origemDados").textContent = "Não consegui recarregar agora — mostrando os " + agendamentos.length + " agendamento(s) já carregados do banco de dados.";
           return;
         }
         modoAutomatico = false;
-        estado.textContent = "Não consegui carregar automaticamente neste endereço: a rota /api/agendamentos não respondeu aqui. No link da Vercel (ipa-prime-vercel.vercel.app/painel/) ela existe e o painel já abre com os agendamentos do banco de dados. Neste endereço, use o Plano B logo abaixo (copiar e colar da planilha).";
-        estado.className = "estado erro";
         $("origemDados").textContent = "Nenhum agendamento carregado ainda — a conexão automática não respondeu neste endereço.";
         definirVazio("Não carregou automaticamente neste endereço",
-          "A rota /api/agendamentos não respondeu aqui. Abra o painel pelo link da Vercel para ele já exibir os agendamentos do banco de dados ao abrir — ou carregue pelo Plano B, no bloco “Banco de dados”, mais abaixo nesta página.");
+          "A conexão com o banco de dados não respondeu aqui. Abra o painel pelo link da Vercel (ipa-prime-vercel.vercel.app/painel/) para ele já exibir os agendamentos ao abrir, ou clique em “Recarregar agendamentos” no topo para tentar de novo.");
         atualizarTudo();
       })
       .then(function(){
-        $("btnRecarregarApi").disabled = false;
         $("btnRecarregarTopo").disabled = false;
       });
   }
   function recarregarAutomatico(){
-    if (fonteAutomatica === "script") carregarDoScript();
-    else carregarDaApi();
-  }
-  function carregarDoScript(){
-    var url = urlScript();
-    var estado = $("estadoScript");
-    if (!url){
-      estado.textContent = "Cole primeiro o endereço do Apps Script (termina em /exec).";
-      estado.className = "estado erro";
-      return;
-    }
-    if (!/^https:\/\/script\.google\.com\//.test(url)){
-      estado.textContent = "Esse endereço não parece ser de um Apps Script do Google. Confira e tente de novo — ou use o modo copiar e colar ao lado.";
-      estado.className = "estado erro";
-      return;
-    }
-    estado.textContent = "Buscando os agendamentos na planilha…";
-    estado.className = "estado";
-    $("btnConectar").disabled = true;
-    var separador = url.indexOf("?") >= 0 ? "&" : "?";
-    fetch(url + separador + "acao=listar", { method: "GET" })
-      .then(function(r){
-        if (!r.ok) throw new Error("resposta " + r.status);
-        return r.json();
-      })
-      .then(function(dados){
-        var lista = Array.isArray(dados) ? dados
-          : (dados.agendamentos || dados.dados || dados.data || null);
-        if (!Array.isArray(lista)) throw new Error("formato inesperado");
-        agendamentos = lista.map(itemDoScript).filter(function(a){
-          return a.data || a.nome || a.quadra || a.modalidade;
-        });
-        modoAutomatico = true;
-        fonteAutomatica = "script";
-        carregouBase = true;
-        $("btnRecarregar").classList.remove("oculto");
-        estado.textContent = "Conectado! " + agendamentos.length + " agendamento(s) carregado(s) direto da planilha. Confirmar e cancelar aqui já grava na planilha.";
-        estado.className = "estado ok";
-        $("estadoConexao").textContent = "Conectado pelo Plano B (Apps Script colado à mão): " + agendamentos.length + " agendamento(s) carregado(s) da planilha.";
-        $("estadoConexao").className = "estado ok";
-        $("origemDados").textContent = "Dados carregados da planilha pelo Apps Script (Plano B).";
-        definirVazio("Nenhum agendamento na planilha ainda",
-          "A planilha respondeu, mas ainda não há horários registrados. Registre o primeiro no formulário “Novo agendamento”, mais abaixo nesta página.");
-        atualizarTudo();
-        carregarCampeonatosDoScript().then(function(qtd){
-          $("estadoColarCamp").textContent = qtd
-            ? qtd + " campeonato(s) carregado(s) da aba Campeonatos pelo Apps Script."
-            : "Aba Campeonatos buscada pelo Apps Script: nenhum campeonato cadastrado ainda.";
-          $("estadoColarCamp").className = "estado ok";
-        }).catch(function(){
-          $("estadoColarCamp").textContent = "Os agendamentos carregaram, mas os campeonatos não: provavelmente o Apps Script instalado é uma versão antiga, sem a parte de campeonatos. Recole o código atual (em “Como instalar o Apps Script”) e faça uma nova implantação — ou use o copiar e colar da aba Campeonatos aqui.";
-          $("estadoColarCamp").className = "estado erro";
-        });
-        carregarTreinosDoScript().then(function(qtd){
-          $("estadoColarTreinos").textContent = qtd
-            ? qtd + " treino(s) carregado(s) da aba Treinos pelo Apps Script."
-            : "Aba Treinos buscada pelo Apps Script: nenhum treino cadastrado ainda.";
-          $("estadoColarTreinos").className = "estado ok";
-          $("origemTreinos").textContent = "Treinos carregados da aba Treinos pelo Apps Script — cadastrar e editar aqui já grava na planilha.";
-        }).catch(function(){
-          $("estadoColarTreinos").textContent = "Os agendamentos carregaram, mas os treinos não: provavelmente o Apps Script instalado é uma versão antiga, sem a parte de treinos. Recole o código atual (em “Como instalar o Apps Script”) e faça uma nova implantação — ou use o copiar e colar da aba Treinos aqui. Enquanto isso, a grade inicial continua visível e editável, com a devolução manual para a planilha.";
-          $("estadoColarTreinos").className = "estado erro";
-        });
-      })
-      .catch(function(){
-        estado.textContent = "Não consegui buscar os dados nesse endereço. Confira se a implantação está como “App da Web”, com acesso para “Qualquer pessoa”, e se o endereço termina em /exec. Enquanto isso, o modo copiar e colar ao lado funciona normalmente.";
-        estado.className = "estado erro";
-      })
-      .then(function(){ $("btnConectar").disabled = false; });
+    carregarDaApi();
   }
   function enviarStatusParaScript(item, novoStatus){
     return enviarParaServidor({
@@ -1424,7 +1307,7 @@
         estado.className = "estado ok";
         atualizarTudo();
       }).catch(function(){
-        estado.textContent = "Não consegui gravar no banco de dados agora. O status NÃO foi alterado — confira a conexão (botão “Recarregar agendamentos”) ou use o Plano B, no bloco “Banco de dados”.";
+        estado.textContent = "Não consegui gravar no banco de dados agora. O status NÃO foi alterado — confira a conexão pelo botão “Recarregar agendamentos” no topo e tente de novo.";
         estado.className = "estado erro";
         botao.disabled = false;
       });
@@ -1459,6 +1342,7 @@
     atualizarModalidades();
     desenharTabela();
     atualizarExportacao();
+    atualizarContagemRelatorio();
   }
 
   /* ---------- copiar ---------- */
@@ -1561,52 +1445,7 @@
   });
 
   /* ---------- eventos ---------- */
-  $("btnConectar").addEventListener("click", carregarDoScript);
-  $("btnRecarregar").addEventListener("click", carregarDoScript);
-  $("btnRecarregarApi").addEventListener("click", recarregarAutomatico);
   $("btnRecarregarTopo").addEventListener("click", recarregarAutomatico);
-  $("urlScript").addEventListener("keydown", function(e){
-    if (e.key === "Enter"){ e.preventDefault(); carregarDoScript(); }
-  });
-  $("btnColar").addEventListener("click", function(){
-    var estado = $("estadoColar");
-    var bruto = $("colarDados").value;
-    if (!bruto.trim()){
-      estado.textContent = "Cole primeiro o conteúdo da aba Agendamentos no campo acima.";
-      estado.className = "estado erro";
-      return;
-    }
-    var lista = analisarColado(bruto);
-    if (!lista || !lista.length){
-      estado.textContent = "Não reconheci agendamentos nesse texto. Confira se copiou a aba Agendamentos inteira (Ctrl+A, Ctrl+C) e cole de novo.";
-      estado.className = "estado erro";
-      return;
-    }
-    agendamentos = lista;
-    modoAutomatico = false;
-    carregouBase = true;
-    estado.textContent = lista.length + " agendamento(s) carregado(s) do texto colado. Confirmar e cancelar aqui gera a tabela atualizada para colar de volta na planilha.";
-    estado.className = "estado ok";
-    $("estadoConexao").textContent = "Trabalhando pelo Plano B (copiar e colar): " + lista.length + " agendamento(s) carregado(s) do texto colado.";
-    $("estadoConexao").className = "estado";
-    $("origemDados").textContent = "Dados carregados pelo copiar e colar (a planilha só muda quando você colar a tabela atualizada de volta).";
-    atualizarTudo();
-  });
-  $("btnLimpar").addEventListener("click", function(){
-    agendamentos = [];
-    modoAutomatico = false;
-    fonteAutomatica = null;
-    carregouBase = false;
-    $("colarDados").value = "";
-    $("estadoColar").textContent = "";
-    $("estadoAcao").textContent = "";
-    $("estadoConexao").textContent = "Painel limpo. Clique em “Recarregar agendamentos” para buscar de novo no banco de dados.";
-    $("estadoConexao").className = "estado";
-    $("origemDados").textContent = "Nenhum agendamento carregado ainda.";
-    definirVazio("Nenhum agendamento carregado ainda",
-      "Clique em “Recarregar agendamentos” para buscar no banco de dados, ou carregue pelo Plano B, no bloco “Banco de dados”, mais abaixo nesta página.");
-    atualizarTudo();
-  });
   ["fData","fQuadra","fModalidade","fStatus"].forEach(function(id){
     $(id).addEventListener("change", desenharTabela);
   });
@@ -1622,11 +1461,6 @@
         ? "Tabela copiada! Agora abra a planilha, clique na célula A1 da aba Agendamentos e cole com Ctrl+V."
         : "Linhas copiadas! Na aba Agendamentos, clique na primeira linha vazia depois do último agendamento e cole com Ctrl+V.");
   });
-  $("btnCopiarCodigo").addEventListener("click", function(){
-    copiarTexto($("codigoScript").value, $("codigoScript"), $("estadoCodigo"),
-      "Código copiado! Cole ele no Apps Script da planilha, salve e faça a implantação como App da Web.");
-  });
-
   /* ---------- conteúdo editável (grade e valores de simulação) ---------- */
   document.querySelectorAll(".editar-dia").forEach(function(campo){
     campo.addEventListener("input", function(){
@@ -2391,157 +2225,514 @@
       (treinos.some(ehSimulacao) ? " — lembrando de apagar as linhas de SIMULAÇÃO antes." : "."));
   });
 
-  /* ---------- código do Apps Script (para a pessoa instalar) ---------- */
-  var CODIGO_SCRIPT = [
-    '// IPA PRIME - ponte entre o painel e a planilha "IPA PRIME - Agendamentos"',
-    '// Localidade unica: Isaltino do Amaral Carvalho, 39, Jau/SP (sem unidades)',
-    'var ID_PLANILHA = "1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s";',
-    'var ABA = "Agendamentos";',
-    'var ABA_CAMP = "Campeonatos";',
-    'var ABA_TREINOS = "Treinos";',
-    '',
-    'function abaAgendamentos() {',
-    '  return SpreadsheetApp.openById(ID_PLANILHA).getSheetByName(ABA);',
-    '}',
-    'function abaCampeonatos() {',
-    '  return SpreadsheetApp.openById(ID_PLANILHA).getSheetByName(ABA_CAMP);',
-    '}',
-    'function abaTreinos() {',
-    '  return SpreadsheetApp.openById(ID_PLANILHA).getSheetByName(ABA_TREINOS);',
-    '}',
-    '',
-    'function formatar(valor, cabecalho) {',
-    '  if (valor instanceof Date) {',
-    '    var fuso = "America/Sao_Paulo";',
-    '    if (String(cabecalho).toLowerCase().indexOf("hor") === 0) {',
-    '      return Utilities.formatDate(valor, fuso, "HH:mm");',
-    '    }',
-    '    return Utilities.formatDate(valor, fuso, "dd/MM/yyyy");',
-    '  }',
-    '  return valor === null || valor === undefined ? "" : String(valor);',
-    '}',
-    '',
-    'function listarAba(aba) {',
-    '  var valores = aba.getDataRange().getValues();',
-    '  var cabecalhos = valores[0];',
-    '  var lista = [];',
-    '  for (var i = 1; i < valores.length; i++) {',
-    '    var item = { linha: i + 1 };',
-    '    var temAlgo = false;',
-    '    for (var j = 0; j < cabecalhos.length; j++) {',
-    '      var v = formatar(valores[i][j], cabecalhos[j]);',
-    '      item[cabecalhos[j]] = v;',
-    '      if (v !== "") temAlgo = true;',
-    '    }',
-    '    if (temAlgo) lista.push(item);',
-    '  }',
-    '  return lista;',
-    '}',
-    '',
-    '// O painel chama aqui para listar agendamentos e campeonatos',
-    'function doGet(e) {',
-    '  var acao = e && e.parameter ? e.parameter.acao : "";',
-    '  var resposta = acao === "campeonatos"',
-    '    ? { ok: true, campeonatos: listarAba(abaCampeonatos()) }',
-    '    : acao === "treinos"',
-    '      ? { ok: true, treinos: listarAba(abaTreinos()) }',
-    '      : { ok: true, agendamentos: listarAba(abaAgendamentos()) };',
-    '  return ContentService',
-    '    .createTextOutput(JSON.stringify(resposta))',
-    '    .setMimeType(ContentService.MimeType.JSON);',
-    '}',
-    '',
-    '// O painel chama aqui para criar, confirmar e cancelar',
-    'function doPost(e) {',
-    '  var pedido = JSON.parse(e.postData.contents);',
-    '  var aba = abaAgendamentos();',
-    '  if (pedido.acao === "criar") {',
-    '    aba.appendRow([',
-    '      pedido.data || "", pedido.horario || "", pedido.quadra || "",',
-    '      pedido.modalidade || "", pedido.nome || "", pedido.whatsapp || "",',
-    '      pedido.status || "Pendente", new Date(), pedido.observacao || ""',
-    '    ]);',
-    '    return ContentService',
-    '      .createTextOutput(JSON.stringify({ ok: true, linha: aba.getLastRow() }))',
-    '      .setMimeType(ContentService.MimeType.JSON);',
-    '  }',
-    '  if (pedido.acao === "criarTreino" || pedido.acao === "atualizarTreino") {',
-    '    var abaTre = abaTreinos();',
-    '    var linhaTre = [',
-    '      pedido.modalidade || "", pedido.dia || "", pedido.horario || "",',
-    '      pedido.professor || "", pedido.vagas || "", pedido.inscritos || ""',
-    '    ];',
-    '    if (pedido.acao === "criarTreino") {',
-    '      abaTre.appendRow(linhaTre);',
-    '      return ContentService',
-    '        .createTextOutput(JSON.stringify({ ok: true, linha: abaTre.getLastRow() }))',
-    '        .setMimeType(ContentService.MimeType.JSON);',
-    '    }',
-    '    var numTre = Number(pedido.linha);',
-    '    if (!numTre || numTre < 2 || numTre > abaTre.getLastRow()) {',
-    '      return ContentService',
-    '        .createTextOutput(JSON.stringify({ ok: false, erro: "treino nao encontrado" }))',
-    '        .setMimeType(ContentService.MimeType.JSON);',
-    '    }',
-    '    abaTre.getRange(numTre, 1, 1, 6).setValues([linhaTre]);',
-    '    return ContentService',
-    '      .createTextOutput(JSON.stringify({ ok: true, linha: numTre }))',
-    '      .setMimeType(ContentService.MimeType.JSON);',
-    '  }',
-    '  if (pedido.acao === "criarCampeonato" || pedido.acao === "atualizarCampeonato") {',
-    '    var abaCamp = abaCampeonatos();',
-    '    var linhaCamp = [',
-    '      pedido.campeonato || "", pedido.modalidade || "",',
-    '      pedido.inicio || "", pedido.fim || "",',
-    '      pedido.inscricoes || "", pedido.status || ""',
-    '    ];',
-    '    if (pedido.acao === "criarCampeonato") {',
-    '      abaCamp.appendRow(linhaCamp);',
-    '      return ContentService',
-    '        .createTextOutput(JSON.stringify({ ok: true, linha: abaCamp.getLastRow() }))',
-    '        .setMimeType(ContentService.MimeType.JSON);',
-    '    }',
-    '    var numLinha = Number(pedido.linha);',
-    '    if (!numLinha || numLinha < 2 || numLinha > abaCamp.getLastRow()) {',
-    '      return ContentService',
-    '        .createTextOutput(JSON.stringify({ ok: false, erro: "campeonato nao encontrado" }))',
-    '        .setMimeType(ContentService.MimeType.JSON);',
-    '    }',
-    '    abaCamp.getRange(numLinha, 1, 1, 6).setValues([linhaCamp]);',
-    '    return ContentService',
-    '      .createTextOutput(JSON.stringify({ ok: true, linha: numLinha }))',
-    '      .setMimeType(ContentService.MimeType.JSON);',
-    '  }',
-    '  var valores = aba.getDataRange().getValues();',
-    '  var cabecalhos = valores[0].map(function (c) {',
-    '    return String(c).toLowerCase();',
-    '  });',
-    '  var colStatus = cabecalhos.indexOf("status") + 1;',
-    '  var linha = Number(pedido.linha);',
-    '  if (!linha || linha < 2 || linha > valores.length) {',
-    '    // Sem linha confiavel: procura por data + horario + quadra + nome',
-    '    linha = 0;',
-    '    for (var i = 1; i < valores.length; i++) {',
-    '      var igual =',
-    '        formatar(valores[i][0], "Data") === String(pedido.data || "") &&',
-    '        formatar(valores[i][1], "Horário") === String(pedido.horario || "") &&',
-    '        String(valores[i][2]) === String(pedido.quadra || "") &&',
-    '        String(valores[i][4]) === String(pedido.nome || "");',
-    '      if (igual) { linha = i + 1; break; }',
-    '    }',
-    '  }',
-    '  if (!linha || colStatus < 1) {',
-    '    return ContentService',
-    '      .createTextOutput(JSON.stringify({ ok: false, erro: "agendamento nao encontrado" }))',
-    '      .setMimeType(ContentService.MimeType.JSON);',
-    '  }',
-    '  aba.getRange(linha, colStatus).setValue(pedido.status);',
-    '  return ContentService',
-    '    .createTextOutput(JSON.stringify({ ok: true, linha: linha, status: pedido.status }))',
-    '    .setMimeType(ContentService.MimeType.JSON);',
-    '}'
-  ].join("\n");
-  $("codigoScript").value = CODIGO_SCRIPT;
+  /* ---------- relatórios em PDF ---------- */
+  // O PDF é gerado aqui mesmo, no navegador, com os dados já carregados no
+  // painel — sem depender de biblioteca externa nem da janela de impressão.
+  function textoPDF(s){
+    return texto(s)
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/[–—]/g, "-")
+      .replace(/·/g, "-")
+      .replace(/…/g, "...")
+      .replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
+  }
+  function escaparPDF(s){
+    return textoPDF(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
+  function larguraTextoPDF(str, tamanho, negrito){
+    str = textoPDF(str);
+    var total = 0;
+    for (var i = 0; i < str.length; i++){
+      var c = str[i], fator;
+      if (c === " ") fator = 0.28;
+      else if ("iljI.,:;|'!".indexOf(c) >= 0) fator = 0.28;
+      else if ("mwMW".indexOf(c) >= 0) fator = 0.86;
+      else if (c === c.toUpperCase() && c !== c.toLowerCase()) fator = 0.67;
+      else if (c >= "0" && c <= "9") fator = 0.56;
+      else if ("@%".indexOf(c) >= 0) fator = 0.9;
+      else fator = negrito ? 0.55 : 0.52;
+      total += fator * tamanho;
+    }
+    return total;
+  }
+  function quebrarTextoPDF(str, larguraMax, tamanho, negrito){
+    var palavras = textoPDF(str).split(/\s+/).filter(Boolean);
+    if (!palavras.length) return ["-"];
+    var linhas = [], atual = "";
+    palavras.forEach(function(palavra){
+      while (palavra.length > 1 && larguraTextoPDF(palavra, tamanho, negrito) > larguraMax){
+        var corte = palavra.length - 1;
+        while (corte > 1 && larguraTextoPDF(palavra.slice(0, corte), tamanho, negrito) > larguraMax) corte--;
+        if (atual){ linhas.push(atual); atual = ""; }
+        linhas.push(palavra.slice(0, corte));
+        palavra = palavra.slice(corte);
+      }
+      if (!palavra) return;
+      var candidata = atual ? atual + " " + palavra : palavra;
+      if (larguraTextoPDF(candidata, tamanho, negrito) <= larguraMax) atual = candidata;
+      else { if (atual) linhas.push(atual); atual = palavra; }
+    });
+    if (atual) linhas.push(atual);
+    return linhas.length ? linhas : ["-"];
+  }
+  function dataHoraGeracaoPDF(){
+    var d = new Date();
+    return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() +
+      " às " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function nomeArquivoPDF(base){
+    var d = new Date();
+    return "ipa-prime-" + base + "-" + d.getFullYear() + "-" +
+      pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".pdf";
+  }
+  function criarDocumentoPDF(tituloRelatorio){
+    var larguraPagina = 842, alturaPagina = 595, margem = 36;
+    var larguraUtil = larguraPagina - margem * 2;
+    var paginas = [], conteudo = null, cursor = 0;
+    var corPrincipal = "0.067 0.294 0.380", corDestaque = "0.341 0.722 0.831",
+        corClara = "0.882 0.941 0.961", corTexto = "0.055 0.204 0.259",
+        corMuted = "0.302 0.420 0.463", corLinha = "0.780 0.867 0.902",
+        corBranca = "1 1 1", corCabecalhoClaro = "0.725 0.851 0.894";
+    function num(n){ return Math.round(n * 100) / 100; }
+    function retangulo(x, yTopo, w, h, cor){
+      conteudo.push(cor + " rg " + num(x) + " " + num(alturaPagina - yTopo - h) +
+        " " + num(w) + " " + num(h) + " re f");
+    }
+    function linha(x1, y1, x2, y2, cor, espessura){
+      conteudo.push(cor + " RG " + num(espessura || 1) + " w " + num(x1) + " " +
+        num(alturaPagina - y1) + " m " + num(x2) + " " + num(alturaPagina - y2) + " l S");
+    }
+    function escrever(x, yTopo, str, tamanho, negrito, cor){
+      conteudo.push("BT /" + (negrito ? "F2" : "F1") + " " + tamanho + " Tf " + cor +
+        " rg " + num(x) + " " + num(alturaPagina - yTopo) + " Td (" + escaparPDF(str) + ") Tj ET");
+    }
+    function novaPagina(){
+      conteudo = [];
+      paginas.push(conteudo);
+      retangulo(0, 0, larguraPagina, 74, corPrincipal);
+      retangulo(0, 74, larguraPagina, 4, corDestaque);
+      escrever(margem, 34, "IPA PRIME", 22, true, corBranca);
+      escrever(margem, 56, "Isaltino do Amaral Carvalho, 39, Jaú/SP - @ipaprime_jau", 10, false, corCabecalhoClaro);
+      escrever(larguraPagina - margem - larguraTextoPDF(tituloRelatorio, 16, true), 34,
+        tituloRelatorio, 16, true, corBranca);
+      var gerado = "Gerado em " + dataHoraGeracaoPDF();
+      escrever(larguraPagina - margem - larguraTextoPDF(gerado, 10, false), 56,
+        gerado, 10, false, corCabecalhoClaro);
+      cursor = 102;
+    }
+    function garantirEspaco(necessario){
+      if (cursor + necessario > alturaPagina - 44) novaPagina();
+    }
+    function tituloSecao(str){
+      garantirEspaco(44);
+      cursor += 4;
+      escrever(margem, cursor + 16, str.toUpperCase(), 15, true, corPrincipal);
+      cursor += 24;
+      linha(margem, cursor, margem + larguraUtil, cursor, corDestaque, 2);
+      cursor += 14;
+    }
+    function subtitulo(str){
+      garantirEspaco(30);
+      cursor += 4;
+      escrever(margem, cursor + 13, str, 11.5, true, corPrincipal);
+      cursor += 22;
+    }
+    function paragrafo(str, tamanho){
+      tamanho = tamanho || 10;
+      quebrarTextoPDF(str, larguraUtil, tamanho, false).forEach(function(l){
+        garantirEspaco(16);
+        escrever(margem, cursor + 11, l, tamanho, false, corTexto);
+        cursor += 15;
+      });
+      cursor += 5;
+    }
+    function indicadores(itens){
+      garantirEspaco(74);
+      var gap = 10, alturaCaixa = 58;
+      var larguraCaixa = (larguraUtil - gap * (itens.length - 1)) / itens.length;
+      itens.forEach(function(item, i){
+        var x = margem + i * (larguraCaixa + gap);
+        retangulo(x, cursor, larguraCaixa, alturaCaixa, corClara);
+        retangulo(x, cursor, larguraCaixa, 4, corDestaque);
+        var valor = String(item.valor);
+        escrever(x + (larguraCaixa - larguraTextoPDF(valor, 21, true)) / 2, cursor + 33,
+          valor, 21, true, corTexto);
+        var rotulo = item.rotulo.toUpperCase();
+        escrever(x + (larguraCaixa - larguraTextoPDF(rotulo, 8, true)) / 2, cursor + 50,
+          rotulo, 8, true, corMuted);
+      });
+      cursor += alturaCaixa + 14;
+    }
+    function tabela(cabecalhos, linhas, larguras){
+      function celulasQuebradas(valores, negrito){
+        return valores.map(function(v, i){
+          return quebrarTextoPDF(v, larguras[i] - 10, 8.5, negrito);
+        });
+      }
+      function alturaLinha(celulas){
+        var max = 1;
+        celulas.forEach(function(c){ if (c.length > max) max = c.length; });
+        return max * 11 + 10;
+      }
+      function desenharCabecalho(){
+        var celulas = celulasQuebradas(cabecalhos, true);
+        var h = alturaLinha(celulas), x = margem;
+        retangulo(margem, cursor, larguraUtil, h, corPrincipal);
+        celulas.forEach(function(linhasCel, i){
+          linhasCel.forEach(function(linhaTexto, j){
+            escrever(x + 5, cursor + 15 + j * 11, linhaTexto, 8.5, true, corBranca);
+          });
+          x += larguras[i];
+        });
+        cursor += h;
+      }
+      var alturaCabecalho = alturaLinha(celulasQuebradas(cabecalhos, true));
+      var alturaPrimeira = linhas.length ? alturaLinha(celulasQuebradas(linhas[0], false)) : 28;
+      garantirEspaco(alturaCabecalho + alturaPrimeira);
+      desenharCabecalho();
+      if (!linhas.length){
+        retangulo(margem, cursor, larguraUtil, 28, "0.949 0.976 0.984");
+        escrever(margem + 5, cursor + 18, "Nenhum registro encontrado.", 9.5, false, corMuted);
+        linha(margem, cursor + 28, margem + larguraUtil, cursor + 28, corLinha, 0.6);
+        cursor += 42;
+        return;
+      }
+      linhas.forEach(function(linhaValores, indice){
+        var celulas = celulasQuebradas(linhaValores, false);
+        var h = alturaLinha(celulas);
+        if (cursor + h > alturaPagina - 44){ novaPagina(); desenharCabecalho(); }
+        if (indice % 2 === 1) retangulo(margem, cursor, larguraUtil, h, "0.949 0.976 0.984");
+        var x = margem;
+        celulas.forEach(function(linhasCel, i){
+          linhasCel.forEach(function(linhaTexto, j){
+            escrever(x + 5, cursor + 15 + j * 11, linhaTexto, 8.5, false, corTexto);
+          });
+          x += larguras[i];
+          if (i < larguras.length - 1) linha(x, cursor, x, cursor + h, corLinha, 0.6);
+        });
+        linha(margem, cursor + h, margem + larguraUtil, cursor + h, corLinha, 0.6);
+        cursor += h;
+      });
+      cursor += 14;
+    }
+    function baixar(nomeArquivo){
+      paginas.forEach(function(pagina, i){
+        conteudo = pagina;
+        linha(margem, alturaPagina - 34, margem + larguraUtil, alturaPagina - 34, corLinha, 0.8);
+        escrever(margem, alturaPagina - 20,
+          "IPA PRIME - Isaltino do Amaral Carvalho, 39, Jaú/SP", 8.5, false, corMuted);
+        var pag = "Página " + (i + 1) + " de " + paginas.length;
+        escrever(larguraPagina - margem - larguraTextoPDF(pag, 8.5, false),
+          alturaPagina - 20, pag, 8.5, false, corMuted);
+      });
+      var objetos = [];
+      objetos[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+      objetos[2] = "<< /Type /Pages /Kids [" +
+        paginas.map(function(_, i){ return (5 + i * 2) + " 0 R"; }).join(" ") +
+        "] /Count " + paginas.length + " >>";
+      objetos[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+      objetos[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+      paginas.forEach(function(pagina, i){
+        var idPagina = 5 + i * 2, idConteudo = idPagina + 1;
+        objetos[idPagina] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + larguraPagina +
+          " " + alturaPagina + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " +
+          idConteudo + " 0 R >>";
+        var fluxo = pagina.join("\n");
+        objetos[idConteudo] = "<< /Length " + fluxo.length + " >>\nstream\n" + fluxo + "\nendstream";
+      });
+      var pdf = "%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n", deslocamentos = [0], id;
+      for (id = 1; id < objetos.length; id++){
+        deslocamentos[id] = pdf.length;
+        pdf += id + " 0 obj\n" + objetos[id] + "\nendobj\n";
+      }
+      var inicioXref = pdf.length;
+      pdf += "xref\n0 " + objetos.length + "\n0000000000 65535 f \n";
+      for (id = 1; id < objetos.length; id++){
+        var desloc = String(deslocamentos[id]);
+        while (desloc.length < 10) desloc = "0" + desloc;
+        pdf += desloc + " 00000 n \n";
+      }
+      pdf += "trailer\n<< /Size " + objetos.length + " /Root 1 0 R >>\nstartxref\n" +
+        inicioXref + "\n%%EOF";
+      var bytes = new Uint8Array(pdf.length);
+      for (var k = 0; k < pdf.length; k++) bytes[k] = pdf.charCodeAt(k) & 255;
+      var url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = nomeArquivo;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    }
+    novaPagina();
+    return {
+      novaPagina: novaPagina,
+      tituloSecao: tituloSecao,
+      subtitulo: subtitulo,
+      paragrafo: paragrafo,
+      indicadores: indicadores,
+      tabela: tabela,
+      baixar: baixar
+    };
+  }
+
+  function contagensAgendamentos(lista){
+    var c = { total: lista.length, pendentes: 0, confirmados: 0, cancelados: 0,
+              quadras: { "1": 0, "2": 0, "3": 0 } };
+    lista.forEach(function(a){
+      if (a.status === "Pendente") c.pendentes++;
+      else if (a.status === "Confirmado") c.confirmados++;
+      else if (a.status === "Cancelado") c.cancelados++;
+      var n = numeroQuadra(a.quadra);
+      if (c.quadras[n] !== undefined) c.quadras[n]++;
+    });
+    return c;
+  }
+  function indicadoresAgendamentos(doc, lista){
+    var c = contagensAgendamentos(lista);
+    doc.indicadores([
+      { rotulo: "Total", valor: c.total },
+      { rotulo: "Pendentes", valor: c.pendentes },
+      { rotulo: "Confirmados", valor: c.confirmados },
+      { rotulo: "Cancelados", valor: c.cancelados },
+      { rotulo: "Quadra 1", valor: c.quadras["1"] },
+      { rotulo: "Quadra 2", valor: c.quadras["2"] },
+      { rotulo: "Quadra 3", valor: c.quadras["3"] }
+    ]);
+  }
+  function rotuloQuadraPDF(a){
+    var n = numeroQuadra(a.quadra);
+    return n ? "Quadra " + n : (a.quadra || "-");
+  }
+  function secaoAgendamentosPDF(doc, lista, descricao){
+    doc.tituloSecao("Agendamentos");
+    doc.paragrafo(descricao + " Total neste relatório: " + lista.length + " agendamento(s).");
+    indicadoresAgendamentos(doc, lista);
+    doc.tabela(
+      ["Data", "Horário", "Quadra", "Modalidade", "Nome", "WhatsApp", "Status", "Observação"],
+      lista.map(function(a){
+        return [dataExibir(a.data), horarioExibir(a.horario), rotuloQuadraPDF(a),
+                a.modalidade, a.nome, a.whatsapp, a.status, a.observacao];
+      }),
+      [68, 52, 62, 132, 128, 105, 78, 145]
+    );
+  }
+  function agruparAgendamentos(lista, chaveFn){
+    var mapa = {};
+    lista.forEach(function(a){
+      var chave = chaveFn(a) || "Não informado";
+      if (!mapa[chave]) mapa[chave] = { nome: chave, total: 0, pendentes: 0, confirmados: 0, cancelados: 0 };
+      var g = mapa[chave];
+      g.total++;
+      if (a.status === "Pendente") g.pendentes++;
+      else if (a.status === "Confirmado") g.confirmados++;
+      else if (a.status === "Cancelado") g.cancelados++;
+    });
+    return Object.keys(mapa).sort().map(function(k){ return mapa[k]; });
+  }
+  function secaoResumoPDF(doc){
+    doc.tituloSecao("Resumo geral");
+    if (!agendamentos.length){
+      doc.paragrafo("Nenhum agendamento carregado no painel no momento da geração deste relatório. " +
+        "Clique em “Recarregar agendamentos” no topo do painel e baixe o PDF de novo para incluir os dados do banco de dados.");
+      indicadoresAgendamentos(doc, agendamentos);
+      return;
+    }
+    doc.paragrafo("Totais de todos os agendamentos carregados no painel no momento da geração deste relatório.");
+    indicadoresAgendamentos(doc, agendamentos);
+    var c = contagensAgendamentos(agendamentos);
+    doc.subtitulo("Por status e por quadra");
+    doc.tabela(
+      ["Status", "Quantidade", "Quadra", "Quantidade"],
+      [["Pendente", c.pendentes, "Quadra 1", c.quadras["1"]],
+       ["Confirmado", c.confirmados, "Quadra 2", c.quadras["2"]],
+       ["Cancelado", c.cancelados, "Quadra 3", c.quadras["3"]]],
+      [220, 165, 220, 165]
+    );
+    doc.subtitulo("Por modalidade");
+    doc.tabela(
+      ["Modalidade", "Total", "Pendentes", "Confirmados", "Cancelados"],
+      agruparAgendamentos(agendamentos, function(a){ return a.modalidade; }).map(function(g){
+        return [g.nome, g.total, g.pendentes, g.confirmados, g.cancelados];
+      }),
+      [330, 110, 110, 110, 110]
+    );
+    doc.subtitulo("Por mês");
+    doc.tabela(
+      ["Mês", "Total", "Pendentes", "Confirmados", "Cancelados"],
+      agruparAgendamentos(agendamentos, function(a){
+        var iso = dataISO(a.data);
+        return iso ? iso.slice(0, 7) : "Sem data";
+      }).map(function(g){
+        var mes = /^\d{4}-\d{2}$/.test(g.nome) ? g.nome.slice(5, 7) + "/" + g.nome.slice(0, 4) : g.nome;
+        return [mes, g.total, g.pendentes, g.confirmados, g.cancelados];
+      }),
+      [330, 110, 110, 110, 110]
+    );
+  }
+  function secaoCampeonatosPDF(doc){
+    doc.tituloSecao("Campeonatos");
+    doc.paragrafo(campeonatos.length
+      ? "Total neste relatório: " + campeonatos.length + " campeonato(s)."
+      : "Nenhum campeonato cadastrado no painel no momento da geração deste relatório.");
+    doc.tabela(
+      ["Campeonato", "Modalidade", "Data início", "Data fim", "Inscrições", "Status"],
+      campeonatos.slice().sort(function(a, b){
+        var da = dataISO(a.inicio) || "9999-99-99", db = dataISO(b.inicio) || "9999-99-99";
+        return da < db ? -1 : da > db ? 1 : 0;
+      }).map(function(c){
+        return [c.nome, c.modalidade, dataExibir(c.inicio), dataExibir(c.fim), c.inscricoes, c.status];
+      }),
+      [210, 130, 90, 90, 110, 140]
+    );
+  }
+  function textoInscritosPDF(t){
+    var info = infoInscritos(t);
+    if (!info.conhecido) return "Sem registro neste painel";
+    if (info.nomes.length) return info.quantidade + " inscrito(s): " + info.nomes.join(", ");
+    return info.quantidade + " inscrito(s)";
+  }
+  function secaoTreinosPDF(doc){
+    doc.tituloSecao("Treinos e inscrições");
+    if (treinos.some(ehSimulacao)){
+      doc.paragrafo("Atenção: as linhas marcadas como SIMULAÇÃO são dados fictícios de teste do painel " +
+        "(Beach Tennis e Vôlei) e não são treinos reais da IPA PRIME.");
+    }
+    doc.paragrafo("Total neste relatório: " + treinos.length + " treino(s).");
+    var modalidades = MODALIDADES_TREINO.filter(function(mod){
+      return treinos.some(function(t){ return t.modalidade === mod; });
+    });
+    treinos.forEach(function(t){
+      if (modalidades.indexOf(t.modalidade) < 0) modalidades.push(t.modalidade);
+    });
+    modalidades.forEach(function(mod){
+      var doGrupo = treinos.filter(function(t){ return t.modalidade === mod; })
+        .sort(function(a, b){
+          if (ordemDia(a.dia) !== ordemDia(b.dia)) return ordemDia(a.dia) - ordemDia(b.dia);
+          return minutosHorario(a.horario) - minutosHorario(b.horario);
+        });
+      doc.subtitulo(mod + " - " + doGrupo.length + " horário(s)");
+      doc.tabela(
+        ["Dia", "Horário", "Professor", "Vagas", "Inscritos"],
+        doGrupo.map(function(t){
+          return [t.dia, t.horario + (ehSimulacao(t) ? " (SIMULAÇÃO)" : ""),
+                  t.professor, t.vagas, textoInscritosPDF(t)];
+        }),
+        [110, 120, 220, 80, 240]
+      );
+    });
+  }
+
+  function filtrosRelatorioValidos(){
+    var ini = $("rDataInicial").value, fim = $("rDataFinal").value;
+    return !(ini && fim && ini > fim);
+  }
+  function agendamentosDoRelatorio(){
+    var ini = $("rDataInicial").value, fim = $("rDataFinal").value,
+        status = $("rStatus").value, quadra = $("rQuadra").value;
+    return ordenados(agendamentos).filter(function(a){
+      var iso = dataISO(a.data);
+      if (ini && (!iso || iso < ini)) return false;
+      if (fim && (!iso || iso > fim)) return false;
+      if (status && a.status !== status) return false;
+      if (quadra && numeroQuadra(a.quadra) !== quadra) return false;
+      return true;
+    });
+  }
+  function descricaoFiltrosRelatorio(){
+    var ini = $("rDataInicial").value, fim = $("rDataFinal").value,
+        status = $("rStatus").value, quadra = $("rQuadra").value, partes = [];
+    if (ini && fim) partes.push("Período de " + dataExibir(ini) + " a " + dataExibir(fim));
+    else if (ini) partes.push("A partir de " + dataExibir(ini));
+    else if (fim) partes.push("Até " + dataExibir(fim));
+    else partes.push("Todos os períodos");
+    partes.push(status ? "Status: " + status : "Todos os status");
+    partes.push(quadra ? "Quadra " + quadra : "Todas as quadras");
+    return partes.join(" - ") + ".";
+  }
+  function atualizarContagemRelatorio(){
+    var el = $("contagemRelatorio");
+    if (!el) return;
+    if (!filtrosRelatorioValidos()){
+      el.textContent = "A data inicial está depois da data final — ajuste o período para baixar o relatório de agendamentos.";
+      return;
+    }
+    el.textContent = agendamentosDoRelatorio().length +
+      " agendamento(s) entram no relatório de agendamentos e no relatório completo com os filtros escolhidos (de " +
+      agendamentos.length + " carregado(s) no painel).";
+  }
+  function baixarRelatorioPDF(tipo){
+    var estado = $("estadoRelatorio");
+    if ((tipo === "agendamentos" || tipo === "completo") && !filtrosRelatorioValidos()){
+      estado.textContent = "A data inicial está depois da data final. Ajuste o período e tente de novo.";
+      estado.className = "estado erro";
+      return;
+    }
+    try {
+      var doc, nome;
+      if (tipo === "agendamentos"){
+        doc = criarDocumentoPDF("Relatório de agendamentos");
+        secaoAgendamentosPDF(doc, agendamentosDoRelatorio(), descricaoFiltrosRelatorio());
+        nome = nomeArquivoPDF("agendamentos");
+      } else if (tipo === "resumo"){
+        doc = criarDocumentoPDF("Resumo geral");
+        secaoResumoPDF(doc);
+        nome = nomeArquivoPDF("resumo-geral");
+      } else if (tipo === "campeonatos"){
+        doc = criarDocumentoPDF("Relatório de campeonatos");
+        secaoCampeonatosPDF(doc);
+        nome = nomeArquivoPDF("campeonatos");
+      } else if (tipo === "treinos"){
+        doc = criarDocumentoPDF("Treinos e inscrições");
+        secaoTreinosPDF(doc);
+        nome = nomeArquivoPDF("treinos-e-inscricoes");
+      } else {
+        doc = criarDocumentoPDF("Relatório completo");
+        secaoResumoPDF(doc);
+        doc.novaPagina();
+        secaoAgendamentosPDF(doc, agendamentosDoRelatorio(), descricaoFiltrosRelatorio());
+        doc.novaPagina();
+        secaoCampeonatosPDF(doc);
+        doc.novaPagina();
+        secaoTreinosPDF(doc);
+        nome = nomeArquivoPDF("relatorio-completo");
+      }
+      doc.baixar(nome);
+      estado.textContent = "PDF gerado: o download de " + nome +
+        " foi iniciado. Se ele não começar, confira se o navegador bloqueou downloads nesta página.";
+      estado.className = "estado ok";
+    } catch (e) {
+      estado.textContent = "Não consegui gerar o PDF agora neste navegador. Recarregue o painel e tente de novo.";
+      estado.className = "estado erro";
+    }
+  }
+  function baixarListaAtualPDF(){
+    var estado = $("estadoAcao");
+    try {
+      var lista = filtrados();
+      var doc = criarDocumentoPDF("Relatório de agendamentos");
+      secaoAgendamentosPDF(doc, lista, "Lista com os filtros atuais da tela de agendamentos.");
+      var nome = nomeArquivoPDF("agendamentos-filtrados");
+      doc.baixar(nome);
+      estado.textContent = "PDF gerado: o download de " + nome + " foi iniciado, com " +
+        lista.length + " agendamento(s) da lista atual.";
+      estado.className = "estado ok";
+    } catch (e) {
+      estado.textContent = "Não consegui gerar o PDF agora neste navegador. Recarregue o painel e tente de novo.";
+      estado.className = "estado erro";
+    }
+  }
+  $("btnPdfAgendamentos").addEventListener("click", function(){ baixarRelatorioPDF("agendamentos"); });
+  $("btnPdfResumo").addEventListener("click", function(){ baixarRelatorioPDF("resumo"); });
+  $("btnPdfCampeonatos").addEventListener("click", function(){ baixarRelatorioPDF("campeonatos"); });
+  $("btnPdfTreinos").addEventListener("click", function(){ baixarRelatorioPDF("treinos"); });
+  $("btnPdfCompleto").addEventListener("click", function(){ baixarRelatorioPDF("completo"); });
+  $("btnPdfListaAtual").addEventListener("click", baixarListaAtualPDF);
+  ["rDataInicial", "rDataFinal", "rStatus", "rQuadra"].forEach(function(id){
+    $(id).addEventListener("change", atualizarContagemRelatorio);
+  });
 
   atualizarTudo();
   desenharCampeonatos();
@@ -2564,42 +2755,44 @@
     $("senhaLogin").value = "";
     if (focar) $("usuarioLogin").focus();
   }
-  // A senha não fica escrita nesta página: só o hash SHA-256 dela é
-  // conferido. Isto é uma barreira de acesso nesta página estática;
-  // a proteção definitiva dos dados é a autenticação no servidor.
-  var HASH_SENHA = "cec43359c96f730f3a2d7faddccc70bc07fcb4057c00eda48c9cd89c226966a2";
-  function conferirSenha(senha){
-    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode("ipa-prime-painel:" + senha))
-      .then(function(buffer){
-        var hex = Array.prototype.map.call(new Uint8Array(buffer), function(b){
-          return ("0" + b.toString(16)).slice(-2);
-        }).join("");
-        return hex === HASH_SENHA;
-      })
-      .catch(function(){ return false; });
-  }
+  // Autenticação no servidor: esta página não guarda usuário nem senha.
+  // O servidor confere as credenciais em POST /api/login e mantém a
+  // sessão em cookie httpOnly; /api/agendamentos só responde com a
+  // sessão válida. Sem essa rota no servidor, o login não entra.
   $("formLogin").addEventListener("submit", function(e){
     e.preventDefault();
     var usuario = texto($("usuarioLogin").value).toLowerCase();
     var senha = $("senhaLogin").value;
-    conferirSenha(senha).then(function(senhaOk){
-      if (usuario === "admin" && senhaOk){
+    $("erroLogin").textContent = "Conferindo no servidor…";
+    fetch("/api/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario: usuario, senha: senha })
+    }).then(function(r){
+      if (r.ok){
         autenticado = true;
         $("erroLogin").textContent = "";
         $("senhaLogin").value = "";
         mostrarPainel();
         carregarDaApi();
-      } else {
+      } else if (r.status === 401 || r.status === 403){
         autenticado = false;
         $("erroLogin").textContent = "Usuário ou senha incorretos. Tente de novo.";
         $("senhaLogin").value = "";
         $("senhaLogin").focus();
+      } else {
+        throw new Error("resposta " + r.status);
       }
+    }).catch(function(){
+      autenticado = false;
+      $("erroLogin").textContent = "Não consegui confirmar o login no servidor neste endereço. Abra o painel pelo link da Vercel, onde a rota de login existe.";
+      $("senhaLogin").value = "";
     });
   });
   $("btnSair").addEventListener("click", function(){
     autenticado = false;
+    fetch("/api/logout", { method: "POST", credentials: "same-origin" }).catch(function(){});
     agendamentos = [];
     modoAutomatico = false;
     fonteAutomatica = null;
