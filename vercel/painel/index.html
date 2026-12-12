@@ -221,6 +221,7 @@
       <a class="btn btn-lime" href="https://docs.google.com/spreadsheets/d/1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s/edit" target="_blank" rel="noopener">Abrir planilha</a>
       <a class="btn btn-contorno" href="https://alastre.com/ipaprime/" target="_blank" rel="noopener">Agendamento oficial</a>
       <a class="btn btn-contorno" href="https://maps.apple/p/s06XrHIutA_pKQ" target="_blank" rel="noopener">Como chegar</a>
+      <button type="button" class="btn btn-contorno" id="btnRecarregarTopo">Recarregar agendamentos</button>
     </div>
   </div>
 </header>
@@ -270,9 +271,9 @@
   <section class="bloco" id="bloco-formulario" aria-labelledby="titulo-formulario">
     <h2 id="titulo-formulario">Novo agendamento</h2>
     <p>Local: <strong>Isaltino do Amaral Carvalho, 39, Jaú/SP</strong> — é a única localidade da IPA PRIME,
-      então não há unidade para escolher. Preencha para registrar um horário novo. Ele entra como <strong>Pendente</strong> na tabela abaixo:
-      com o Apps Script conectado, é gravado direto na planilha; sem ele, entra na tabela atualizada
-      para colar de volta na aba Agendamentos.</p>
+      então não há unidade para escolher. Preencha para registrar um horário novo. Ele entra como <strong>Pendente</strong> na tabela abaixo
+      e é gravado direto no banco de dados (a planilha) pelo servidor. Se neste endereço a conexão automática
+      não estiver disponível, ele entra na tabela atualizada para colar de volta na aba Agendamentos.</p>
     <form id="formAgendamento" novalidate>
       <div class="form-grid">
         <label>Data
@@ -320,28 +321,34 @@
     </form>
   </section>
 
-  <!-- Como funciona a ligação com a planilha -->
+  <!-- Ligação automática com o banco de dados -->
   <section class="bloco" aria-labelledby="titulo-ligacao">
-    <h2 id="titulo-ligacao">Ligação com a planilha</h2>
+    <h2 id="titulo-ligacao">Banco de dados</h2>
     <p>Os agendamentos ficam guardados na planilha <strong>“IPA PRIME - Agendamentos”</strong>, na aba
       <strong>Agendamentos</strong> (Data, Horário, Quadra, Modalidade, Nome, WhatsApp, Status, Criado em, Observação) — sem coluna de unidade, porque só existe uma localidade: Isaltino do Amaral Carvalho, 39, Jaú/SP.</p>
-    <div class="aviso">
-      <p style="margin-top:0"><strong>Como funciona, sem rodeio:</strong> esta página sozinha não consegue ler nem
-        escrever numa planilha privada do Google — o Google exige um “porteiro” autorizado no meio do caminho.
-        Esse porteiro é um pequeno código chamado <strong>Google Apps Script</strong>, instalado uma única vez
-        dentro da própria planilha.</p>
-      <p style="margin-bottom:0">Depois de instalar, basta colar o endereço dele aqui embaixo: o painel passa a
-        buscar os agendamentos de verdade e a gravar as confirmações e cancelamentos direto na planilha.
-        <strong>Enquanto isso não é feito, o painel funciona no copiar e colar</strong> — você cola os dados da
-        planilha, confirma ou cancela aqui, e cola a tabela atualizada de volta. Nenhum dado sai desta página
-        sem o Apps Script configurado.</p>
+    <p><strong>Este painel carrega sozinho ao abrir:</strong> ele busca os agendamentos na rota
+      <code>/api/agendamentos</code> do servidor (Vercel), que lê a planilha por você — o endereço do
+      Apps Script fica guardado só no servidor e <strong>não aparece nesta página</strong>. Confirmar,
+      cancelar e registrar um agendamento novo também gravam de volta pela mesma rota, direto na planilha.
+      Não precisa colar endereço nenhum.</p>
+    <p class="estado" id="estadoConexao" role="status" aria-live="polite">Carregando os agendamentos do banco de dados…</p>
+    <div class="linha-botoes">
+      <button type="button" class="btn btn-primario" id="btnRecarregarApi">Recarregar agendamentos</button>
+      <a class="btn btn-suave" href="https://docs.google.com/spreadsheets/d/1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s/edit" target="_blank" rel="noopener">Abrir planilha</a>
     </div>
+
+    <details>
+      <summary>Plano B — se não carregar sozinho neste endereço</summary>
+      <p class="miudo">A rota <code>/api/agendamentos</code> existe no servidor da Vercel. Abrindo o painel por
+        outro endereço (por exemplo, a prévia aqui do Muse ou o GitHub Pages), ela não responde — aí dá para
+        trabalhar do jeito antigo: colando o endereço do Apps Script ou copiando e colando os dados da planilha.
+        No link da Vercel, nada disso é necessário.</p>
 
     <div class="grid-2">
       <div>
         <h3>Modo automático (com Apps Script)</h3>
         <label class="rotulo" for="urlScript">Endereço do Apps Script</label>
-        <input type="url" id="urlScript" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+        <input type="url" id="urlScript" placeholder="Cole aqui o endereço do Apps Script (termina em /exec)" autocomplete="off" spellcheck="false">
         <p class="miudo">Fica guardado só nesta sessão do painel. Guarde esse endereço como uma senha:
           quem tiver ele consegue ver e alterar os agendamentos.</p>
         <div class="linha-botoes">
@@ -386,6 +393,7 @@
         <p class="estado" id="estadoColar" role="status" aria-live="polite"></p>
       </div>
     </div>
+    </details>
   </section>
 
   <!-- Contadores -->
@@ -400,7 +408,7 @@
       <div class="contador"><div class="num" id="cQ2">0</div><div class="nome">Quadra 2</div></div>
       <div class="contador"><div class="num" id="cQ3">0</div><div class="nome">Quadra 3</div></div>
     </div>
-    <p class="miudo" id="origemDados" style="margin-top:12px">Nenhum agendamento carregado ainda.</p>
+    <p class="miudo" id="origemDados" style="margin-top:12px">Carregando os agendamentos do banco de dados…</p>
 
     <div class="aviso" role="note" aria-label="Valores de simulação">
       <p style="margin-top:0"><strong>⚠ Valores de simulação — confirmar antes de publicar.</strong>
@@ -458,8 +466,8 @@
     <p class="miudo" id="contagemFiltro" style="margin-top:10px"></p>
 
     <div class="vazio" id="vazio">
-      <p class="grande">Nenhum agendamento carregado ainda</p>
-      <p>Conecte o Apps Script ou cole os dados da aba Agendamentos no campo acima para ver os horários aqui.</p>
+      <p class="grande" id="vazioTitulo">Carregando agendamentos…</p>
+      <p id="vazioTexto">Buscando os horários no banco de dados (planilha “IPA PRIME - Agendamentos”)…</p>
     </div>
 
     <table id="tabela" class="oculto">
@@ -477,7 +485,7 @@
   <!-- Devolver para a planilha -->
   <section class="bloco oculto" id="blocoExportar" aria-labelledby="titulo-exportar">
     <h2 id="titulo-exportar">Devolver para a planilha</h2>
-    <p>Sem o Apps Script, confirmar ou cancelar aqui <strong>não muda a planilha sozinho</strong>.
+    <p>Sem a conexão automática com o banco de dados, confirmar ou cancelar aqui <strong>não muda a planilha sozinho</strong>.
       Para gravar as alterações:</p>
     <ol class="passos" id="passosExportar">
       <li>Clique em <strong>Copiar tabela atualizada</strong> aqui embaixo.</li>
@@ -498,7 +506,7 @@
     <h2 id="titulo-campeonatos">Campeonatos</h2>
     <p>Gerencie os campeonatos da IPA PRIME. Eles ficam na aba <strong>Campeonatos</strong> da mesma planilha
       (Campeonato, Modalidade, Data início, Data fim, Inscrições, Status) e seguem a mesma regra do resto
-      do painel: com o Apps Script conectado, lê e grava direto; sem ele, funciona no copiar e colar.</p>
+      do painel: com a conexão automática ativa, lê e grava direto; sem ela, funciona no copiar e colar.</p>
 
     <h3 id="titulo-form-camp">Cadastrar campeonato</h3>
     <form id="formCampeonato" novalidate>
@@ -540,8 +548,8 @@
 
     <h3>Carregar da planilha (copiar e colar)</h3>
     <p class="miudo">Abra a aba <strong>Campeonatos</strong>, selecione tudo (<code>Ctrl+A</code>), copie
-      (<code>Ctrl+C</code>) e cole abaixo. Com o Apps Script conectado no bloco “Ligação com a planilha”,
-      os campeonatos já são buscados automaticamente junto com os agendamentos.</p>
+      (<code>Ctrl+C</code>) e cole abaixo. Quando a conexão automática responde pelos campeonatos, eles já são
+      buscados sozinhos junto com os agendamentos ao abrir o painel.</p>
     <label class="rotulo" for="colarCampeonatos">Colar dados da aba Campeonatos</label>
     <textarea id="colarCampeonatos" placeholder="Cole aqui o conteúdo copiado da aba Campeonatos (com ou sem a linha de títulos)…" spellcheck="false"></textarea>
     <div class="linha-botoes">
@@ -580,13 +588,13 @@
     <p>Gerencie os treinos e as inscrições das três modalidades — <strong>Beach Tennis</strong>,
       <strong>Futevôlei</strong> e <strong>Vôlei</strong>. Eles ficam na aba <strong>Treinos</strong> da mesma
       planilha (Modalidade, Dia, Horário, Professor, Vagas, Inscritos) e seguem a mesma regra do resto do
-      painel: com o Apps Script conectado, lê e grava direto; sem ele, funciona no copiar e colar.</p>
+      painel: com a conexão automática ativa, lê e grava direto; sem ela, funciona no copiar e colar.</p>
     <p class="miudo" id="origemTreinos">Grade inicial: os 12 horários reais de Futevôlei do Prof. Gui Godoy.
       <strong>Beach Tennis e Vôlei estão preenchidos só com dados fictícios de simulação</strong> (Profa. Ana Souza
       e Prof. Carlos Lima não são professores reais da IPA PRIME, e os horários são inventados para testar o
       painel) — cada um leva o selo <strong>SIMULAÇÃO</strong> na tabela. Quando os dados reais existirem,
-      edite ou substitua essas linhas. Vagas e inscritos reais vêm da aba Treinos: cole os dados abaixo
-      ou conecte o Apps Script para sincronizar.</p>
+      edite ou substitua essas linhas. Vagas e inscritos reais vêm da aba Treinos: com a conexão automática
+      ativa eles carregam sozinhos; senão, cole os dados abaixo para sincronizar.</p>
 
     <div class="chips" role="group" aria-label="Filtrar treinos por modalidade" id="chipsModalidadeTreino"></div>
     <div class="form-grid" style="margin-top:12px">
@@ -663,9 +671,8 @@
 
     <h3>Carregar da planilha (copiar e colar)</h3>
     <p class="miudo">Abra a aba <strong>Treinos</strong>, selecione tudo (<code>Ctrl+A</code>), copie
-      (<code>Ctrl+C</code>) e cole abaixo. Com o Apps Script conectado no bloco “Ligação com a planilha”,
-      os treinos já são buscados automaticamente junto com os agendamentos — se o código instalado for uma
-      versão antiga, sem a parte de treinos, recole o código atual e faça uma nova implantação.</p>
+      (<code>Ctrl+C</code>) e cole abaixo. Quando a conexão automática responde pelos treinos, eles já são
+      buscados sozinhos junto com os agendamentos ao abrir o painel.</p>
     <label class="rotulo" for="colarTreinos">Colar dados da aba Treinos</label>
     <textarea id="colarTreinos" placeholder="Cole aqui o conteúdo copiado da aba Treinos (com ou sem a linha de títulos)…" spellcheck="false"></textarea>
     <div class="linha-botoes">
@@ -701,7 +708,7 @@
     <ol class="passos">
       <li>Na aba <strong>Agendamentos</strong>, apague a coluna <strong>Unidade</strong> (a última, coluna J), se ela ainda existir. Os agendamentos continuam os mesmos — todos são deste endereço.</li>
       <li>Exclua a aba <strong>Unidades</strong> inteira (é onde ficavam as unidades simuladas Centro e Bairro, que não existem).</li>
-      <li>Recole o código atualizado do Apps Script (em “Como instalar o Apps Script”, no bloco Ligação com a planilha) e faça uma nova implantação — o código novo já não lê nem grava unidade.</li>
+      <li>Recole o código atualizado do Apps Script (em “Como instalar o Apps Script”, dentro do Plano B no bloco Banco de dados) e faça uma nova implantação — o código novo já não lê nem grava unidade.</li>
     </ol>
     <p class="miudo">Enquanto a limpeza não é feita, nada quebra: dados antigos colados aqui com a coluna
       Unidade são lidos normalmente, a coluna é ignorada e a tabela devolvida para a planilha já sai sem ela.</p>
@@ -717,7 +724,8 @@
   var COLUNAS = ["Data","Horário","Quadra","Modalidade","Nome","WhatsApp","Status","Criado em","Observação"];
   var agendamentos = [];   // cada item: {data,horario,quadra,modalidade,nome,whatsapp,status,criadoEm,observacao,linha}
   var modoAutomatico = false;
-  var carregouBase = false; // true quando os dados vieram da planilha (colar ou Apps Script)
+  var fonteAutomatica = null; // "api" (/api/agendamentos no servidor) ou "script" (plano B manual)
+  var carregouBase = false; // true quando os dados vieram da planilha (automático ou colar)
 
   function $(id){ return document.getElementById(id); }
   function texto(v){ return (v === null || v === undefined) ? "" : String(v).trim(); }
@@ -845,8 +853,130 @@
       status: normalizarStatus(m.status || m.situacao),
       criadoEm: texto(m.criadoem || m.criacao),
       observacao: texto(m.observacao || m.obs),
+      id: m.id !== undefined ? m.id : undefined,
       linha: m.linha || m.row || (i + 2)
     };
+  }
+  // Grava no servidor: pela rota /api/agendamentos (o endereço do Apps Script
+  // fica só no servidor) ou, no plano B, direto no Apps Script colado à mão.
+  function podeGravarServidor(){
+    return fonteAutomatica === "api" || (fonteAutomatica === "script" && !!urlScript());
+  }
+  function enviarParaServidor(payload){
+    var viaApi = fonteAutomatica === "api";
+    return fetch(viaApi ? "/api/agendamentos" : urlScript(), {
+      method: "POST",
+      // text/plain evita a checagem prévia (CORS) que o Apps Script não responde
+      headers: { "Content-Type": viaApi ? "application/json" : "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      if (!r.ok) throw new Error("resposta " + r.status);
+      return r.json().catch(function(){ return { ok: true }; });
+    }).then(function(resp){
+      if (resp && resp.ok === false) throw new Error(resp.erro || resp.error || "recusado");
+      return resp;
+    });
+  }
+  function buscarDoServidor(acao){
+    // acao vazia = agendamentos; "campeonatos"/"treinos" pedem as outras abas
+    var url;
+    if (fonteAutomatica === "api"){
+      url = "/api/agendamentos" + (acao ? "?acao=" + encodeURIComponent(acao) : "");
+    } else {
+      var base = urlScript();
+      url = base + (base.indexOf("?") >= 0 ? "&" : "?") + "acao=" + encodeURIComponent(acao || "listar");
+    }
+    var controle = ("AbortController" in window) ? new AbortController() : null;
+    var relogio = controle ? setTimeout(function(){ controle.abort(); }, 25000) : null;
+    return fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      signal: controle ? controle.signal : undefined
+    }).then(function(r){
+      if (relogio) clearTimeout(relogio);
+      if (!r.ok) throw new Error("resposta " + r.status);
+      return r.json();
+    }, function(erro){
+      if (relogio) clearTimeout(relogio);
+      throw erro;
+    });
+  }
+  function definirVazio(titulo, textoVazio){
+    $("vazioTitulo").textContent = titulo;
+    $("vazioTexto").textContent = textoVazio;
+  }
+  // Caminho principal: ao abrir, busca sozinho em /api/agendamentos.
+  // O servidor (Vercel) lê a planilha; nenhum endereço do Apps Script
+  // aparece nesta página. Confirmar/cancelar grava pela mesma rota.
+  function carregarDaApi(){
+    var estado = $("estadoConexao");
+    var fonteAnterior = fonteAutomatica;
+    fonteAutomatica = "api";
+    estado.textContent = "Carregando os agendamentos do banco de dados…";
+    estado.className = "estado";
+    $("btnRecarregarApi").disabled = true;
+    $("btnRecarregarTopo").disabled = true;
+    buscarDoServidor("")
+      .then(function(dados){
+        var lista = Array.isArray(dados) ? dados
+          : (dados && (dados.agendamentos || dados.dados || dados.data) || null);
+        if (!Array.isArray(lista)) throw new Error("formato inesperado");
+        agendamentos = lista.map(itemDoScript).filter(function(a){
+          return a.data || a.nome || a.quadra || a.modalidade;
+        });
+        modoAutomatico = true;
+        carregouBase = true;
+        estado.textContent = agendamentos.length
+          ? "Conectado ao banco de dados: " + agendamentos.length + " agendamento(s) carregado(s) da planilha. Confirmar e cancelar aqui já grava de volta na planilha."
+          : "Conectado ao banco de dados: a planilha respondeu, mas ainda não há agendamentos registrados.";
+        estado.className = "estado ok";
+        $("origemDados").textContent = "Dados carregados automaticamente do banco de dados (planilha “IPA PRIME - Agendamentos”, via /api/agendamentos).";
+        definirVazio("Nenhum agendamento no banco de dados ainda",
+          "A planilha respondeu, mas ainda não há horários registrados. Registre o primeiro no formulário “Novo agendamento” acima.");
+        atualizarTudo();
+        carregarCampeonatosDoScript().then(function(qtd){
+          $("estadoColarCamp").textContent = qtd
+            ? qtd + " campeonato(s) carregado(s) da aba Campeonatos automaticamente."
+            : "Aba Campeonatos buscada automaticamente: nenhum campeonato cadastrado ainda.";
+          $("estadoColarCamp").className = "estado ok";
+        }).catch(function(){
+          $("estadoColarCamp").textContent = "Os campeonatos não vieram pela conexão automática — dá para carregar pelo copiar e colar aqui embaixo.";
+          $("estadoColarCamp").className = "estado";
+        });
+        carregarTreinosDoScript().then(function(qtd){
+          $("estadoColarTreinos").textContent = qtd
+            ? qtd + " treino(s) carregado(s) da aba Treinos automaticamente."
+            : "Aba Treinos buscada automaticamente: nenhum treino cadastrado ainda.";
+          $("estadoColarTreinos").className = "estado ok";
+          $("origemTreinos").textContent = "Treinos carregados da aba Treinos automaticamente — cadastrar e editar aqui já grava na planilha.";
+        }).catch(function(){
+          $("estadoColarTreinos").textContent = "Os treinos não vieram pela conexão automática — a grade inicial continua visível e dá para sincronizar pelo copiar e colar aqui embaixo.";
+          $("estadoColarTreinos").className = "estado";
+        });
+      })
+      .catch(function(){
+        fonteAutomatica = fonteAnterior === "api" ? null : fonteAnterior;
+        if (carregouBase && agendamentos.length){
+          estado.textContent = "Não consegui recarregar do banco de dados agora — a rota /api/agendamentos não respondeu neste endereço. Continuo mostrando os dados já carregados; tente “Recarregar agendamentos” de novo daqui a pouco.";
+          estado.className = "estado erro";
+          return;
+        }
+        modoAutomatico = false;
+        estado.textContent = "Não consegui carregar automaticamente neste endereço: a rota /api/agendamentos não respondeu aqui. No link da Vercel (ipa-prime-vercel.vercel.app/painel/) ela existe e o painel já abre com os agendamentos do banco de dados. Neste endereço, use o Plano B logo abaixo (copiar e colar da planilha).";
+        estado.className = "estado erro";
+        $("origemDados").textContent = "Nenhum agendamento carregado ainda — a conexão automática não respondeu neste endereço.";
+        definirVazio("Não carregou automaticamente neste endereço",
+          "A rota /api/agendamentos não respondeu aqui. Abra o painel pelo link da Vercel para ele já exibir os agendamentos do banco de dados ao abrir — ou carregue pelo Plano B, no bloco “Banco de dados” acima.");
+        atualizarTudo();
+      })
+      .then(function(){
+        $("btnRecarregarApi").disabled = false;
+        $("btnRecarregarTopo").disabled = false;
+      });
+  }
+  function recarregarAutomatico(){
+    if (fonteAutomatica === "script") carregarDoScript();
+    else carregarDaApi();
   }
   function carregarDoScript(){
     var url = urlScript();
@@ -878,11 +1008,16 @@
           return a.data || a.nome || a.quadra || a.modalidade;
         });
         modoAutomatico = true;
+        fonteAutomatica = "script";
         carregouBase = true;
         $("btnRecarregar").classList.remove("oculto");
         estado.textContent = "Conectado! " + agendamentos.length + " agendamento(s) carregado(s) direto da planilha. Confirmar e cancelar aqui já grava na planilha.";
         estado.className = "estado ok";
-        $("origemDados").textContent = "Dados carregados da planilha pelo Apps Script.";
+        $("estadoConexao").textContent = "Conectado pelo Plano B (Apps Script colado à mão): " + agendamentos.length + " agendamento(s) carregado(s) da planilha.";
+        $("estadoConexao").className = "estado ok";
+        $("origemDados").textContent = "Dados carregados da planilha pelo Apps Script (Plano B).";
+        definirVazio("Nenhum agendamento na planilha ainda",
+          "A planilha respondeu, mas ainda não há horários registrados. Registre o primeiro no formulário “Novo agendamento” acima.");
         atualizarTudo();
         carregarCampeonatosDoScript().then(function(qtd){
           $("estadoColarCamp").textContent = qtd
@@ -911,23 +1046,14 @@
       .then(function(){ $("btnConectar").disabled = false; });
   }
   function enviarStatusParaScript(item, novoStatus){
-    // text/plain evita a checagem prévia (CORS) que o Apps Script não responde
-    return fetch(urlScript(), {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        acao: "atualizarStatus",
-        linha: item.linha,
-        data: item.data, horario: item.horario, quadra: item.quadra,
-        nome: item.nome, whatsapp: item.whatsapp,
-        status: novoStatus
-      })
-    }).then(function(r){
-      if (!r.ok) throw new Error("resposta " + r.status);
-      return r.json().catch(function(){ return { ok: true }; });
-    }).then(function(resp){
-      if (resp && resp.ok === false) throw new Error(resp.erro || "recusado");
-      return resp;
+    return enviarParaServidor({
+      acao: "atualizarStatus",
+      id: item.id,
+      linha: item.linha,
+      data: item.data, horario: item.horario, quadra: item.quadra,
+      modalidade: item.modalidade,
+      nome: item.nome, whatsapp: item.whatsapp,
+      status: novoStatus
     });
   }
 
@@ -1077,17 +1203,17 @@
   function mudarStatus(item, novoStatus, botao){
     var estado = $("estadoAcao");
     var anterior = item.status;
-    if (modoAutomatico && urlScript()){
+    if (modoAutomatico && podeGravarServidor()){
       botao.disabled = true;
-      estado.textContent = "Gravando na planilha…";
+      estado.textContent = "Gravando no banco de dados…";
       estado.className = "estado";
       enviarStatusParaScript(item, novoStatus).then(function(){
         item.status = novoStatus;
-        estado.textContent = "Pronto: " + (item.nome || "agendamento") + " marcado como " + novoStatus + " e gravado na planilha.";
+        estado.textContent = "Pronto: " + (item.nome || "agendamento") + " marcado como " + novoStatus + " e gravado no banco de dados (planilha).";
         estado.className = "estado ok";
         atualizarTudo();
       }).catch(function(){
-        estado.textContent = "Não consegui gravar na planilha agora. O status NÃO foi alterado — confira a conexão do Apps Script ou use o modo copiar e colar.";
+        estado.textContent = "Não consegui gravar no banco de dados agora. O status NÃO foi alterado — confira a conexão (botão “Recarregar agendamentos”) ou use o Plano B, no bloco “Banco de dados”.";
         estado.className = "estado erro";
         botao.disabled = false;
       });
@@ -1153,21 +1279,14 @@
     }
   }
   function enviarNovoParaScript(item){
-    return fetch(urlScript(), {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        acao: "criar",
-        data: item.data, horario: item.horario, quadra: item.quadra,
-        modalidade: item.modalidade, nome: item.nome, whatsapp: item.whatsapp,
-        status: item.status, observacao: item.observacao
-      })
-    }).then(function(r){
-      if (!r.ok) throw new Error("resposta " + r.status);
-      return r.json().catch(function(){ return { ok: true }; });
+    return enviarParaServidor({
+      acao: "criar",
+      data: item.data, horario: item.horario, quadra: item.quadra,
+      modalidade: item.modalidade, nome: item.nome, whatsapp: item.whatsapp,
+      status: item.status, observacao: item.observacao
     }).then(function(resp){
-      if (resp && resp.ok === false) throw new Error(resp.erro || "recusado");
       if (resp && resp.linha) item.linha = resp.linha;
+      if (resp && resp.id !== undefined) item.id = resp.id;
       return resp;
     });
   }
@@ -1212,14 +1331,14 @@
       $("formAgendamento").reset();
       atualizarTudo();
     }
-    if (modoAutomatico && urlScript()){
+    if (modoAutomatico && podeGravarServidor()){
       $("btnSalvarAgendamento").disabled = true;
-      estado.textContent = "Gravando o agendamento na planilha…";
+      estado.textContent = "Gravando o agendamento no banco de dados…";
       estado.className = "estado";
       enviarNovoParaScript(item).then(function(){
-        concluir("Agendamento de " + item.nome + " registrado como Pendente e gravado na planilha.");
+        concluir("Agendamento de " + item.nome + " registrado como Pendente e gravado no banco de dados (planilha).");
       }).catch(function(){
-        estado.textContent = "Não consegui gravar na planilha agora, então o agendamento NÃO foi registrado. Confira a conexão do Apps Script e tente de novo.";
+        estado.textContent = "Não consegui gravar no banco de dados agora, então o agendamento NÃO foi registrado. Confira a conexão (botão “Recarregar agendamentos”) e tente de novo.";
         estado.className = "estado erro";
       }).then(function(){ $("btnSalvarAgendamento").disabled = false; });
     } else {
@@ -1233,6 +1352,8 @@
   /* ---------- eventos ---------- */
   $("btnConectar").addEventListener("click", carregarDoScript);
   $("btnRecarregar").addEventListener("click", carregarDoScript);
+  $("btnRecarregarApi").addEventListener("click", recarregarAutomatico);
+  $("btnRecarregarTopo").addEventListener("click", recarregarAutomatico);
   $("urlScript").addEventListener("keydown", function(e){
     if (e.key === "Enter"){ e.preventDefault(); carregarDoScript(); }
   });
@@ -1255,17 +1376,24 @@
     carregouBase = true;
     estado.textContent = lista.length + " agendamento(s) carregado(s) do texto colado. Confirmar e cancelar aqui gera a tabela atualizada para colar de volta na planilha.";
     estado.className = "estado ok";
+    $("estadoConexao").textContent = "Trabalhando pelo Plano B (copiar e colar): " + lista.length + " agendamento(s) carregado(s) do texto colado.";
+    $("estadoConexao").className = "estado";
     $("origemDados").textContent = "Dados carregados pelo copiar e colar (a planilha só muda quando você colar a tabela atualizada de volta).";
     atualizarTudo();
   });
   $("btnLimpar").addEventListener("click", function(){
     agendamentos = [];
     modoAutomatico = false;
+    fonteAutomatica = null;
     carregouBase = false;
     $("colarDados").value = "";
     $("estadoColar").textContent = "";
     $("estadoAcao").textContent = "";
+    $("estadoConexao").textContent = "Painel limpo. Clique em “Recarregar agendamentos” para buscar de novo no banco de dados.";
+    $("estadoConexao").className = "estado";
     $("origemDados").textContent = "Nenhum agendamento carregado ainda.";
+    definirVazio("Nenhum agendamento carregado ainda",
+      "Clique em “Recarregar agendamentos” para buscar no banco de dados, ou carregue pelo Plano B, no bloco “Banco de dados” acima.");
     atualizarTudo();
   });
   ["fData","fQuadra","fModalidade","fStatus"].forEach(function(id){
@@ -1310,6 +1438,7 @@
   var COLUNAS_CAMP = ["Campeonato","Modalidade","Data início","Data fim","Inscrições","Status"];
   var campeonatos = [];
   var carregouBaseCamp = false;
+  var campFonteServidor = false; // true quando vieram do servidor (rota automática ou Apps Script)
   var editandoCamp = null;
 
   function normalizarInscricoes(s){
@@ -1405,7 +1534,7 @@
     atualizarExportacaoCamp();
   }
   function atualizarExportacaoCamp(){
-    var mostrar = campeonatos.length > 0 && !modoAutomatico;
+    var mostrar = campeonatos.length > 0 && !campFonteServidor;
     $("blocoExportarCamp").classList.toggle("oculto", !mostrar);
     if (!mostrar) return;
     var linhas = carregouBaseCamp ? [COLUNAS_CAMP.join("\t")] : [];
@@ -1445,35 +1574,25 @@
     $("btnCancelarEdicaoCamp").classList.add("oculto");
   }
   function enviarCampParaScript(c, ehEdicao){
-    return fetch(urlScript(), {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        acao: ehEdicao ? "atualizarCampeonato" : "criarCampeonato",
-        linha: c.linha,
-        campeonato: c.nome, modalidade: c.modalidade,
-        inicio: c.inicio, fim: c.fim,
-        inscricoes: c.inscricoes, status: c.status
-      })
-    }).then(function(r){
-      if (!r.ok) throw new Error("resposta " + r.status);
-      return r.json().catch(function(){ return { ok: true }; });
+    return enviarParaServidor({
+      acao: ehEdicao ? "atualizarCampeonato" : "criarCampeonato",
+      linha: c.linha,
+      campeonato: c.nome, modalidade: c.modalidade,
+      inicio: c.inicio, fim: c.fim,
+      inscricoes: c.inscricoes, status: c.status
     }).then(function(resp){
-      if (resp && resp.ok === false) throw new Error(resp.erro || "recusado");
       if (resp && resp.linha) c.linha = resp.linha;
       return resp;
     });
   }
   function carregarCampeonatosDoScript(){
-    var url = urlScript();
-    var separador = url.indexOf("?") >= 0 ? "&" : "?";
-    return fetch(url + separador + "acao=campeonatos", { method: "GET" })
-      .then(function(r){ if (!r.ok) throw new Error("resposta " + r.status); return r.json(); })
+    return buscarDoServidor("campeonatos")
       .then(function(dados){
         var lista = dados && (dados.campeonatos || null);
         if (!Array.isArray(lista)) throw new Error("formato inesperado");
         campeonatos = lista.map(itemCampDoScript).filter(function(c){ return c.nome || c.modalidade; });
         carregouBaseCamp = true;
+        campFonteServidor = true;
         desenharCampeonatos();
         return campeonatos.length;
       });
@@ -1511,15 +1630,15 @@
       estado.className = "estado ok";
       desenharCampeonatos();
     }
-    if (modoAutomatico && urlScript()){
+    if (campFonteServidor && podeGravarServidor()){
       $("btnSalvarCamp").disabled = true;
-      estado.textContent = "Gravando na planilha…";
+      estado.textContent = "Gravando no banco de dados…";
       estado.className = "estado";
       enviarCampParaScript(alvo, ehEdicao).then(function(){
         concluir("Campeonato “" + dados.nome + "” " + (ehEdicao ? "atualizado" : "cadastrado") + " e gravado na aba Campeonatos.");
       }).catch(function(){
         if (copiaAnterior) Object.assign(alvo, copiaAnterior);
-        estado.textContent = "Não consegui gravar na planilha agora, então nada foi alterado. Confira a conexão do Apps Script (o código precisa ser a versão atual, com campeonatos) e tente de novo.";
+        estado.textContent = "Não consegui gravar no banco de dados agora, então nada foi alterado. Confira a conexão e tente de novo.";
         estado.className = "estado erro";
         desenharCampeonatos();
       }).then(function(){ $("btnSalvarCamp").disabled = false; });
@@ -1546,6 +1665,7 @@
     }
     campeonatos = lista;
     carregouBaseCamp = true;
+    campFonteServidor = false;
     sairEdicaoCamp();
     estado.textContent = lista.length
       ? lista.length + " campeonato(s) carregado(s) do texto colado."
@@ -1556,6 +1676,7 @@
   $("btnLimparCamp").addEventListener("click", function(){
     campeonatos = [];
     carregouBaseCamp = false;
+    campFonteServidor = false;
     $("colarCampeonatos").value = "";
     $("estadoColarCamp").textContent = "";
     sairEdicaoCamp();
@@ -1791,7 +1912,7 @@
     if (!info.conhecido){
       var p = document.createElement("p");
       p.textContent = "Nenhuma inscrição registrada ainda neste painel. Se já houver inscritos na " +
-        "planilha, cole a aba Treinos abaixo ou conecte o Apps Script para sincronizar; para registrar " +
+        "planilha, recarregue o painel ou cole a aba Treinos abaixo para sincronizar; para registrar " +
         "aqui, use Editar e preencha o campo Inscritos.";
       td.appendChild(p);
     } else if (info.nomes.length){
@@ -1880,19 +2001,11 @@
     $("btnCancelarEdicaoTreino").classList.add("oculto");
   }
   function enviarTreinoParaScript(t, ehEdicao){
-    return fetch(urlScript(), {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        acao: ehEdicao ? "atualizarTreino" : "criarTreino",
-        linha: t.linha, modalidade: t.modalidade, dia: t.dia, horario: t.horario,
-        professor: t.professor, vagas: t.vagas, inscritos: t.inscritos
-      })
-    }).then(function(r){
-      if (!r.ok) throw new Error("resposta " + r.status);
-      return r.json().catch(function(){ return { ok: true }; });
+    return enviarParaServidor({
+      acao: ehEdicao ? "atualizarTreino" : "criarTreino",
+      linha: t.linha, modalidade: t.modalidade, dia: t.dia, horario: t.horario,
+      professor: t.professor, vagas: t.vagas, inscritos: t.inscritos
     }).then(function(resp){
-      if (resp && resp.ok === false) throw new Error(resp.erro || "recusado");
       if (resp && resp.linha) t.linha = resp.linha;
       return resp;
     });
@@ -1911,10 +2024,7 @@
     };
   }
   function carregarTreinosDoScript(){
-    var url = urlScript();
-    var separador = url.indexOf("?") >= 0 ? "&" : "?";
-    return fetch(url + separador + "acao=treinos", { method: "GET" })
-      .then(function(r){ if (!r.ok) throw new Error("resposta " + r.status); return r.json(); })
+    return buscarDoServidor("treinos")
       .then(function(dados){
         var lista = dados && (dados.treinos || null);
         if (!Array.isArray(lista)) throw new Error("formato inesperado");
@@ -2000,16 +2110,16 @@
       estado.className = "estado ok";
       desenharTreinos();
     }
-    if (modoAutomatico && urlScript() && treinosFonteScript){
+    if (treinosFonteScript && podeGravarServidor()){
       $("btnSalvarTreino").disabled = true;
-      estado.textContent = "Gravando na planilha…";
+      estado.textContent = "Gravando no banco de dados…";
       estado.className = "estado";
       enviarTreinoParaScript(alvo, ehEdicao).then(function(){
         treinosAlterados = false;
         concluir("Treino de " + rotulo + " " + (ehEdicao ? "atualizado" : "cadastrado") + " e gravado na aba Treinos.");
       }).catch(function(){
         if (copiaAnterior) Object.assign(alvo, copiaAnterior);
-        estado.textContent = "Não consegui gravar na planilha agora, então nada foi alterado. Confira a conexão do Apps Script (o código precisa ser a versão atual, com treinos) e tente de novo.";
+        estado.textContent = "Não consegui gravar no banco de dados agora, então nada foi alterado. Confira a conexão e tente de novo.";
         estado.className = "estado erro";
         desenharTreinos();
       }).then(function(){ $("btnSalvarTreino").disabled = false; });
@@ -2017,7 +2127,7 @@
       treinosAlterados = true;
       concluir("Treino de " + rotulo + " " + (ehEdicao ? "atualizado" : "cadastrado") + " aqui no painel. " +
         (modoAutomatico
-          ? "O Apps Script conectado ainda não grava treinos (versão antiga do código): copie os treinos atualizados abaixo e cole na aba Treinos, ou recole o código atual e faça uma nova implantação."
+          ? "A conexão automática ainda não grava treinos neste endereço: copie os treinos atualizados abaixo e cole na aba Treinos."
           : carregouBaseTreinos
             ? "Para valer na planilha, copie os treinos atualizados abaixo e cole na aba Treinos."
             : "Para valer na planilha, copie os treinos atualizados abaixo e cole na aba Treinos — conferindo antes as vagas e inscrições que só estão lá."));
@@ -2059,7 +2169,7 @@
     sairEdicaoTreino();
     $("origemTreinos").textContent = "Grade inicial restaurada: os 12 horários reais de Futevôlei do " +
       "Prof. Gui Godoy, e Beach Tennis e Vôlei só com dados fictícios de SIMULAÇÃO (Profa. Ana Souza e " +
-      "Prof. Carlos Lima). Cole a aba Treinos ou conecte o Apps Script para voltar aos dados da planilha.";
+      "Prof. Carlos Lima). Recarregue o painel ou cole a aba Treinos para voltar aos dados da planilha.";
     $("estadoColarTreinos").textContent = "Grade inicial restaurada nesta sessão do painel — a planilha não foi alterada.";
     $("estadoColarTreinos").className = "estado ok";
     desenharTreinos();
@@ -2225,6 +2335,8 @@
   atualizarTudo();
   desenharCampeonatos();
   desenharTreinos();
+  // Ao abrir, já exibe as informações do banco de dados:
+  carregarDaApi();
 })();
 </script>
 </body>
