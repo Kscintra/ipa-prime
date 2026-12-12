@@ -241,6 +241,48 @@
     td.detalhe-inscritos{display:block;border-radius:10px;padding:10px 12px;margin-top:6px}
     td.detalhe-inscritos::before{display:none}
   }
+  /* ---------- dashboard financeiro ---------- */
+  .dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  @media (max-width:980px){.dash-kpis{grid-template-columns:1fr 1fr}}
+  @media (max-width:440px){.dash-kpis{grid-template-columns:1fr}}
+  .dash-kpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .dash-kpi .nome{font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .dash-kpi .valor{font-family:"Barlow Condensed",sans-serif;font-size:2rem;font-weight:700;line-height:1.1;margin-top:4px;overflow-wrap:anywhere}
+  .dash-kpi .detalhe{color:var(--muted);font-size:.92rem;margin-top:2px}
+  .dash-kpi.lucro .valor{color:var(--green)}
+  .dash-kpi.lucro.negativo .valor{color:var(--red)}
+  .dash-kpi.receber .valor{color:var(--amber)}
+  .dash-grafico{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;
+    margin-top:16px;padding:16px 12px 10px;background:var(--surface2);
+    border:1px solid var(--line);border-radius:12px}
+  .dash-coluna{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+  .dash-coluna .valor-mes{font-weight:700;font-size:.88rem;text-align:center;overflow-wrap:anywhere}
+  .dash-trilho{width:100%;max-width:64px;height:150px;display:flex;align-items:flex-end}
+  .dash-barra{width:100%;border-radius:8px 8px 0 0;background:var(--lime);min-height:3px}
+  .dash-coluna.atual .dash-barra{background:var(--court)}
+  @media (prefers-color-scheme: dark){.dash-coluna.atual .dash-barra{background:var(--green)}}
+  .dash-coluna .rotulo-mes{font-size:.88rem;font-weight:700;color:var(--muted);text-transform:capitalize;text-align:center}
+  .dash-coluna.atual .rotulo-mes{color:var(--ink)}
+  @media (max-width:560px){
+    .dash-grafico{gap:6px;padding:12px 8px 8px}
+    .dash-trilho{height:110px}
+    .dash-coluna .valor-mes{font-size:.78rem}
+    .dash-coluna .rotulo-mes{font-size:.8rem}
+  }
+  .dash-servico{margin-top:14px}
+  .dash-servico-linha{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .dash-servico-linha strong{font-size:1rem}
+  .dash-servico-linha .numeros{color:var(--muted);font-weight:600}
+  .dash-progresso{height:16px;border-radius:999px;background:var(--surface2);
+    border:1px solid var(--line);overflow:hidden;margin-top:8px}
+  .dash-progresso>div{height:100%;background:var(--green);border-radius:999px;min-width:0}
+  .dash-progresso.servico{height:12px;margin-top:6px}
+  .dash-progresso.servico>div{background:var(--lime)}
+  .variacao{font-weight:700;white-space:nowrap}
+  .variacao.sobe{color:var(--green)}
+  .variacao.desce{color:var(--red)}
+  .variacao.igual{color:var(--muted)}
+
   /* ---------- relatórios em PDF ---------- */
   .relatorios-lista{margin-top:14px;border-top:1px solid var(--line)}
   .relatorio-linha{display:flex;align-items:center;justify-content:space-between;gap:18px;
@@ -317,6 +359,7 @@
       <a class="btn btn-lime" href="https://docs.google.com/spreadsheets/d/1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s/edit" target="_blank" rel="noopener">Abrir planilha</a>
       <a class="btn btn-contorno" href="https://maps.apple/p/s06XrHIutA_pKQ" target="_blank" rel="noopener">Como chegar</a>
       <button type="button" class="btn btn-contorno" id="btnRecarregarTopo">Recarregar agendamentos</button>
+      <a class="btn btn-contorno" href="#bloco-dashboard">Dashboard financeiro</a>
       <a class="btn btn-contorno" href="#bloco-relatorios">Relatórios em PDF</a>
       <button type="button" class="btn btn-contorno" id="btnSair">Sair</button>
     </div>
@@ -555,6 +598,82 @@
       </details>
       <p class="miudo" style="margin-bottom:0">Valores de simulação — confirmar antes de publicar.</p>
     </div>
+  </section>
+
+  <!-- Dashboard financeiro: lucro, mês a mês e metas -->
+  <section class="bloco" id="bloco-dashboard" aria-labelledby="titulo-dashboard">
+    <h2 id="titulo-dashboard">Dashboard financeiro</h2>
+    <p>Lucro estimado, comparação mês a mês e metas, calculados dos agendamentos carregados neste painel
+      (pela <strong>data do agendamento</strong>). <strong>Confirmado</strong> entra como receita,
+      <strong>Pendente</strong> como valor a receber e <strong>Cancelado</strong> não entra na receita.</p>
+    <p class="miudo" id="dashValoresUsados"></p>
+    <p class="miudo">Regra de cálculo: cada agendamento conta <strong>1 hora de locação</strong> ou
+      <strong>1 aula</strong>. Modalidade com “aula” usa o valor da aula; aula experimental usa o valor da
+      experimental; os demais agendamentos (locação e modalidades como futevôlei, beach tennis e vôlei)
+      contam como locação de quadra. Treinos e campeonatos não entram, porque não têm valor definido aqui.</p>
+    <div class="aviso oculto" id="dashVazio" role="note">
+      <p style="margin:0"><strong>Nenhum agendamento carregado ainda.</strong>
+        Assim que os agendamentos subirem da planilha, o dashboard calcula receita, lucro, comparação e metas sozinho.</p>
+    </div>
+
+    <div class="dash-kpis">
+      <div class="dash-kpi">
+        <div class="nome">Receita confirmada — <span id="dashMesAtualNome">este mês</span></div>
+        <div class="valor" id="dashReceitaMes">R$ 0,00</div>
+        <div class="detalhe" id="dashReceitaMesDetalhe">0 agendamento(s) confirmado(s)</div>
+      </div>
+      <div class="dash-kpi receber">
+        <div class="nome">A receber (pendentes)</div>
+        <div class="valor" id="dashAReceber">R$ 0,00</div>
+        <div class="detalhe" id="dashAReceberDetalhe">0 agendamento(s) pendente(s) neste mês</div>
+      </div>
+      <div class="dash-kpi lucro" id="dashKpiLucro">
+        <div class="nome">Lucro estimado do mês</div>
+        <div class="valor" id="dashLucroMes">R$ 0,00</div>
+        <div class="detalhe" id="dashLucroDetalhe">Receita confirmada − despesas informadas abaixo</div>
+      </div>
+      <div class="dash-kpi">
+        <div class="nome">Ticket médio confirmado</div>
+        <div class="valor" id="dashTicketMedio">R$ 0,00</div>
+        <div class="detalhe" id="dashTicketDetalhe">Receita confirmada ÷ agendamentos confirmados</div>
+      </div>
+    </div>
+
+    <h3>Comparação com o mês anterior</h3>
+    <p id="dashComparacao" style="margin-top:0">Sem dados para comparar ainda.</p>
+
+    <h3>Receita confirmada — últimos 6 meses</h3>
+    <div class="dash-grafico" id="dashGrafico" role="img"
+         aria-label="Gráfico de barras da receita confirmada dos últimos 6 meses. Os mesmos valores estão na tabela mês a mês abaixo."></div>
+
+    <h3>Mês a mês</h3>
+    <table id="tabelaDashMeses">
+      <thead>
+        <tr><th>Mês</th><th>Confirmados</th><th>Receita</th><th>Pendentes</th><th>A receber</th><th>Cancelados</th><th>Variação da receita</th></tr>
+      </thead>
+      <tbody id="corpoDashMeses"></tbody>
+    </table>
+
+    <h3>Receita por serviço — <span id="dashServicosMes">este mês</span></h3>
+    <div id="dashServicos"></div>
+
+    <h3>Metas do mês</h3>
+    <div class="form-grid">
+      <label>Meta de receita do mês (R$)
+        <input type="text" id="dashMeta" inputmode="decimal" autocomplete="off" value="10000">
+      </label>
+      <label>Despesas do mês (R$)
+        <input type="text" id="dashDespesas" inputmode="decimal" autocomplete="off" value="0">
+      </label>
+    </div>
+    <p class="miudo">A meta inicial de R$ 10.000 é só um ponto de partida — ajuste para a meta real da IPA PRIME.
+      Informe as despesas do mês para o lucro estimado descontar os custos. Meta e despesas valem nesta sessão do painel.</p>
+    <div class="dash-progresso" role="progressbar" aria-label="Progresso da meta de receita do mês"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dashMetaBarraCaixa">
+      <div id="dashMetaBarra" style="width:0%"></div>
+    </div>
+    <p id="dashMetaTexto" style="font-weight:600"></p>
+    <p id="dashMetaAnterior"></p>
   </section>
 
   <!-- Devolver para a planilha -->
@@ -1772,9 +1891,312 @@
     atualizarContadores();
     atualizarModalidades();
     desenharTabela();
+    atualizarDashboard();
     atualizarExportacao();
     atualizarContagemRelatorio();
   }
+
+  /* ---------- dashboard financeiro: lucro, mês a mês e metas ----------
+     Calculado dos agendamentos carregados, pela data do agendamento:
+     Confirmado = receita, Pendente = a receber, Cancelado = fora da
+     receita. Valores vêm dos campos de simulação do bloco Resumo
+     (locação R$ 80/hora, aula R$ 40, experimental gratuita), então
+     editar lá recalcula aqui. Cada agendamento conta 1 hora de
+     locação ou 1 aula; modalidade com "aula" usa o valor da aula,
+     experimental usa o da experimental e o restante conta como
+     locação de quadra. Lucro = receita confirmada − despesas
+     informadas no próprio dashboard (sem despesas, lucro = receita). */
+  var MESES_NOMES = ["janeiro","fevereiro","março","abril","maio","junho",
+                     "julho","agosto","setembro","outubro","novembro","dezembro"];
+  var MESES_CURTOS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  function formatarMoeda(v){
+    return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function formatarMoedaCurta(v){
+    v = Number(v) || 0;
+    if (Math.abs(v) >= 1000){
+      return "R$ " + (v / 1000).toLocaleString("pt-BR",
+        { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " mil";
+    }
+    return formatarMoeda(v);
+  }
+  // "R$ 80/hora" -> 80 · "R$ 1.200,50" -> 1200.5 · "10000" -> 10000 ·
+  // "Gratuita" -> NaN (quem chama decide o padrão)
+  function parseValorReais(s){
+    var m = texto(s).match(/\d[\d.,]*/);
+    if (!m) return NaN;
+    var n = m[0].replace(/[.,]+$/, "");
+    if (n.indexOf(",") >= 0) n = n.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(n)) n = n.replace(/\./g, "");
+    var v = parseFloat(n);
+    return isNaN(v) ? NaN : v;
+  }
+  function valoresServicos(){
+    var locacao = parseValorReais($("editarValorLocacao").value);
+    var aula = parseValorReais($("editarValorAula").value);
+    var experimental = parseValorReais($("editarValorExperimental").value);
+    return {
+      locacao: isNaN(locacao) ? 80 : locacao,
+      aula: isNaN(aula) ? 40 : aula,
+      experimental: isNaN(experimental) ? 0 : experimental
+    };
+  }
+  function classificarServico(a, valores){
+    var junto = semAcento(a.modalidade + " " + a.observacao);
+    if (junto.indexOf("experimental") >= 0)
+      return { chave: "experimental", nome: "Aula experimental", valor: valores.experimental };
+    if (junto.indexOf("aula") >= 0)
+      return { chave: "aula", nome: "Aula de futevôlei", valor: valores.aula };
+    return { chave: "locacao", nome: "Locação de quadra", valor: valores.locacao };
+  }
+  function chaveMesDe(iso){ return iso ? iso.slice(0, 7) : ""; }
+  function somarMeses(chave, delta){
+    var ano = Number(chave.slice(0, 4)), mes = Number(chave.slice(5, 7)) - 1 + delta;
+    ano += Math.floor(mes / 12);
+    mes = ((mes % 12) + 12) % 12;
+    return ano + "-" + pad(mes + 1);
+  }
+  function rotuloMes(chave){
+    return MESES_NOMES[Number(chave.slice(5, 7)) - 1] + " de " + chave.slice(0, 4);
+  }
+  function rotuloMesCap(chave){
+    var r = rotuloMes(chave);
+    return r.charAt(0).toUpperCase() + r.slice(1);
+  }
+  function rotuloMesCurto(chave){
+    return MESES_CURTOS[Number(chave.slice(5, 7)) - 1] + "/" + chave.slice(2, 4);
+  }
+  function agregadoVazio(){
+    return { confirmados: 0, receita: 0, pendentes: 0, aReceber: 0,
+             cancelados: 0, receitaCancelada: 0,
+             servicos: {
+               locacao: { nome: "Locação de quadra", qtd: 0, receita: 0 },
+               aula: { nome: "Aula de futevôlei", qtd: 0, receita: 0 },
+               experimental: { nome: "Aula experimental", qtd: 0, receita: 0 }
+             } };
+  }
+  function atualizarDashboard(){
+    if (!$("bloco-dashboard")) return;
+    var valores = valoresServicos();
+    var porMes = {};
+    agendamentos.forEach(function(a){
+      var chave = chaveMesDe(dataISO(a.data));
+      if (!chave) return;
+      if (!porMes[chave]) porMes[chave] = agregadoVazio();
+      var agg = porMes[chave];
+      var servico = classificarServico(a, valores);
+      if (a.status === "Confirmado"){
+        agg.confirmados++;
+        agg.receita += servico.valor;
+        agg.servicos[servico.chave].qtd++;
+        agg.servicos[servico.chave].receita += servico.valor;
+      } else if (a.status === "Cancelado"){
+        agg.cancelados++;
+        agg.receitaCancelada += servico.valor;
+      } else {
+        agg.pendentes++;
+        agg.aReceber += servico.valor;
+      }
+    });
+    function aggDe(chave){ return porMes[chave] || agregadoVazio(); }
+
+    var hoje = hojeISO();
+    var mesAtual = chaveMesDe(hoje);
+    var mesAnterior = somarMeses(mesAtual, -1);
+    var atual = aggDe(mesAtual), anterior = aggDe(mesAnterior);
+    var meta = parseValorReais($("dashMeta").value);
+    if (isNaN(meta) || meta < 0) meta = 0;
+    var despesas = parseValorReais($("dashDespesas").value);
+    if (isNaN(despesas) || despesas < 0) despesas = 0;
+    var lucro = atual.receita - despesas;
+
+    $("dashVazio").classList.toggle("oculto", agendamentos.length > 0);
+    $("dashValoresUsados").textContent =
+      "⚠ Valores de simulação usados no cálculo: locação de quadra " + formatarMoeda(valores.locacao) +
+      " por agendamento · aula de futevôlei " + formatarMoeda(valores.aula) +
+      " por agendamento · aula experimental " + formatarMoeda(valores.experimental) +
+      ". Para mudar, edite em Resumo → “Editar valores de simulação” — o dashboard recalcula na hora. " +
+      "Confirmar os valores reais antes de usar como financeiro oficial.";
+
+    /* cartões do mês atual */
+    $("dashMesAtualNome").textContent = rotuloMes(mesAtual);
+    $("dashReceitaMes").textContent = formatarMoeda(atual.receita);
+    $("dashReceitaMesDetalhe").textContent =
+      atual.confirmados + " agendamento(s) confirmado(s) em " + rotuloMes(mesAtual);
+    $("dashAReceber").textContent = formatarMoeda(atual.aReceber);
+    $("dashAReceberDetalhe").textContent =
+      atual.pendentes + " agendamento(s) pendente(s) neste mês — entra na receita ao confirmar";
+    $("dashLucroMes").textContent = formatarMoeda(lucro);
+    $("dashLucroDetalhe").textContent = despesas > 0
+      ? formatarMoeda(atual.receita) + " de receita − " + formatarMoeda(despesas) + " de despesas informadas"
+      : "Receita confirmada − despesas informadas abaixo (nenhuma informada ainda)";
+    $("dashKpiLucro").className = "dash-kpi lucro" + (lucro < 0 ? " negativo" : "");
+    $("dashTicketMedio").textContent =
+      formatarMoeda(atual.confirmados ? atual.receita / atual.confirmados : 0);
+    $("dashTicketDetalhe").textContent = atual.confirmados
+      ? "Média por agendamento confirmado em " + rotuloMes(mesAtual)
+      : "Sem agendamento confirmado neste mês ainda";
+
+    /* comparação com o mês anterior */
+    var diferenca = atual.receita - anterior.receita;
+    var textoComparacao;
+    if (!atual.receita && !anterior.receita){
+      textoComparacao = "Sem receita confirmada em " + rotuloMes(mesAnterior) + " nem em " +
+        rotuloMes(mesAtual) + " ainda — a comparação aparece assim que houver agendamento confirmado.";
+    } else if (!anterior.receita){
+      textoComparacao = rotuloMesCap(mesAtual) + " já tem " + formatarMoeda(atual.receita) +
+        " de receita confirmada (" + atual.confirmados + " confirmado(s)); " + rotuloMes(mesAnterior) +
+        " não teve receita confirmada, então não há percentual de variação para calcular.";
+    } else {
+      var pct = diferenca / anterior.receita * 100;
+      var sinal = diferenca > 0 ? "▲ " : diferenca < 0 ? "▼ " : "";
+      textoComparacao = rotuloMesCap(mesAtual) + ": " + formatarMoeda(atual.receita) +
+        " (" + atual.confirmados + " confirmado(s)) contra " + formatarMoeda(anterior.receita) +
+        " (" + anterior.confirmados + " confirmado(s)) em " + rotuloMes(mesAnterior) + " — " +
+        sinal + (diferenca >= 0 ? "+" : "−") + formatarMoeda(Math.abs(diferenca)).replace("R$ ", "R$ ") +
+        " (" + (pct >= 0 ? "+" : "−") +
+        Math.abs(pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%).";
+    }
+    if (atual.cancelados || anterior.cancelados){
+      textoComparacao += " Cancelados: " + atual.cancelados + " neste mês (" +
+        formatarMoeda(atual.receitaCancelada) + " que não entraram) e " + anterior.cancelados +
+        " no mês anterior (" + formatarMoeda(anterior.receitaCancelada) + ").";
+    }
+    $("dashComparacao").textContent = textoComparacao;
+
+    /* gráfico + tabela dos últimos 6 meses */
+    var meses = [];
+    for (var i = 5; i >= 0; i--) meses.push(somarMeses(mesAtual, -i));
+    var maiorReceita = 0;
+    meses.forEach(function(chave){ maiorReceita = Math.max(maiorReceita, aggDe(chave).receita); });
+    var grafico = $("dashGrafico");
+    grafico.innerHTML = "";
+    meses.forEach(function(chave){
+      var agg = aggDe(chave);
+      var coluna = document.createElement("div");
+      coluna.className = "dash-coluna" + (chave === mesAtual ? " atual" : "");
+      var valorEl = document.createElement("div");
+      valorEl.className = "valor-mes";
+      valorEl.textContent = formatarMoedaCurta(agg.receita);
+      var trilho = document.createElement("div");
+      trilho.className = "dash-trilho";
+      var barra = document.createElement("div");
+      barra.className = "dash-barra";
+      barra.style.height = (maiorReceita > 0
+        ? Math.max(2, Math.round(agg.receita / maiorReceita * 100)) : 2) + "%";
+      trilho.appendChild(barra);
+      var rotulo = document.createElement("div");
+      rotulo.className = "rotulo-mes";
+      rotulo.textContent = rotuloMesCurto(chave) + (chave === mesAtual ? " (atual)" : "");
+      coluna.appendChild(valorEl);
+      coluna.appendChild(trilho);
+      coluna.appendChild(rotulo);
+      grafico.appendChild(coluna);
+    });
+    var corpoMeses = $("corpoDashMeses");
+    corpoMeses.innerHTML = "";
+    meses.forEach(function(chave){
+      var agg = aggDe(chave);
+      var aggAnterior = aggDe(somarMeses(chave, -1));
+      var tr = document.createElement("tr");
+      if (chave === mesAtual) tr.className = "novo";
+      tr.appendChild(celula("Mês", rotuloMes(chave) + (chave === mesAtual ? " (atual)" : "")));
+      tr.appendChild(celula("Confirmados", String(agg.confirmados)));
+      tr.appendChild(celula("Receita", formatarMoeda(agg.receita)));
+      tr.appendChild(celula("Pendentes", String(agg.pendentes)));
+      tr.appendChild(celula("A receber", formatarMoeda(agg.aReceber)));
+      tr.appendChild(celula("Cancelados", String(agg.cancelados)));
+      var variacaoEl = document.createElement("span");
+      if (!aggAnterior.receita && !agg.receita){
+        variacaoEl.className = "variacao igual";
+        variacaoEl.textContent = "—";
+      } else if (!aggAnterior.receita){
+        variacaoEl.className = "variacao sobe";
+        variacaoEl.textContent = "▲ novo";
+      } else {
+        var varPct = (agg.receita - aggAnterior.receita) / aggAnterior.receita * 100;
+        variacaoEl.className = "variacao " + (varPct > 0 ? "sobe" : varPct < 0 ? "desce" : "igual");
+        variacaoEl.textContent = (varPct > 0 ? "▲ +" : varPct < 0 ? "▼ −" : "") +
+          Math.abs(varPct).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
+      }
+      tr.appendChild(celula("Variação da receita", variacaoEl));
+      corpoMeses.appendChild(tr);
+    });
+
+    /* receita por serviço no mês atual */
+    $("dashServicosMes").textContent = rotuloMes(mesAtual);
+    var caixaServicos = $("dashServicos");
+    caixaServicos.innerHTML = "";
+    ["locacao", "aula", "experimental"].forEach(function(chaveServico){
+      var s = atual.servicos[chaveServico];
+      var pctServico = atual.receita > 0 ? s.receita / atual.receita * 100 : 0;
+      var bloco = document.createElement("div");
+      bloco.className = "dash-servico";
+      var linha = document.createElement("div");
+      linha.className = "dash-servico-linha";
+      var nomeEl = document.createElement("strong");
+      nomeEl.textContent = s.nome;
+      var numerosEl = document.createElement("span");
+      numerosEl.className = "numeros";
+      numerosEl.textContent = s.qtd + " confirmado(s) · " + formatarMoeda(s.receita) +
+        (atual.receita > 0
+          ? " · " + pctServico.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% da receita"
+          : "");
+      linha.appendChild(nomeEl);
+      linha.appendChild(numerosEl);
+      var progresso = document.createElement("div");
+      progresso.className = "dash-progresso servico";
+      var preenchimento = document.createElement("div");
+      preenchimento.style.width = Math.min(100, pctServico) + "%";
+      progresso.appendChild(preenchimento);
+      bloco.appendChild(linha);
+      bloco.appendChild(progresso);
+      caixaServicos.appendChild(bloco);
+    });
+
+    /* metas */
+    var pctMeta = meta > 0 ? atual.receita / meta * 100 : 0;
+    $("dashMetaBarra").style.width = Math.min(100, pctMeta) + "%";
+    $("dashMetaBarraCaixa").setAttribute("aria-valuenow",
+      String(Math.round(Math.min(100, pctMeta))));
+    if (meta <= 0){
+      $("dashMetaTexto").textContent =
+        "Informe a meta de receita do mês acima para acompanhar o progresso.";
+    } else if (atual.receita >= meta){
+      $("dashMetaTexto").textContent = "Meta atingida! " + formatarMoeda(atual.receita) +
+        " de " + formatarMoeda(meta) + " (" +
+        pctMeta.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%)" +
+        (atual.receita > meta ? " — " + formatarMoeda(atual.receita - meta) + " acima da meta." : ".");
+    } else {
+      var anoAtual = Number(mesAtual.slice(0, 4)), mesAtualNum = Number(mesAtual.slice(5, 7));
+      var diasNoMes = new Date(Date.UTC(anoAtual, mesAtualNum, 0)).getUTCDate();
+      var diasRestantes = Math.max(1, diasNoMes - Number(hoje.slice(8, 10)) + 1);
+      var faltam = meta - atual.receita;
+      $("dashMetaTexto").textContent =
+        pctMeta.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% da meta: " +
+        formatarMoeda(atual.receita) + " de " + formatarMoeda(meta) + ". Faltam " +
+        formatarMoeda(faltam) + " em " + diasRestantes + " dia(s) — ritmo de " +
+        formatarMoeda(faltam / diasRestantes) + " por dia" +
+        (atual.aReceber > 0
+          ? "; confirmando os pendentes do mês entram mais " + formatarMoeda(atual.aReceber) + "."
+          : ".");
+    }
+    if (anterior.receita > 0){
+      var alvoSuperar = anterior.receita * 1.10;
+      var pctSuperar = atual.receita / alvoSuperar * 100;
+      $("dashMetaAnterior").textContent =
+        "Meta de superar o mês anterior em 10%: " + formatarMoeda(alvoSuperar) + " — você está em " +
+        pctSuperar.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% desse alvo" +
+        (atual.receita >= alvoSuperar ? " (alvo atingido)." :
+          " (faltam " + formatarMoeda(alvoSuperar - atual.receita) + ").");
+    } else {
+      $("dashMetaAnterior").textContent =
+        "Meta de superar o mês anterior em 10%: sem receita confirmada em " +
+        rotuloMes(mesAnterior) + ", essa meta começa a valer a partir do próximo mês.";
+    }
+  }
+  $("dashMeta").addEventListener("input", atualizarDashboard);
+  $("dashDespesas").addEventListener("input", atualizarDashboard);
 
   /* ---------- copiar ---------- */
   function copiarTexto(textoParaCopiar, campo, estado, mensagemOk){
@@ -1929,7 +2351,10 @@
   });
   [["editarValorLocacao","valorLocacao"],["editarValorAula","valorAula"],["editarValorExperimental","valorExperimental"]]
   .forEach(function(par){
-    $(par[0]).addEventListener("input", function(){ $(par[1]).textContent = $(par[0]).value; });
+    $(par[0]).addEventListener("input", function(){
+      $(par[1]).textContent = $(par[0]).value;
+      atualizarDashboard();
+    });
   });
 
   /* ---------- campeonatos ---------- */
