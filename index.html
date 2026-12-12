@@ -290,10 +290,6 @@ pre code{background:none;color:inherit;padding:0}
 .steps li{margin:.45rem 0}
 .steps b{color:var(--ink)}
 
-/* painel */
-.legend{display:flex;gap:.6rem;flex-wrap:wrap;margin:16px 0}
-.legend .badge.b-green{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);border-color:var(--green)}
-.legend .badge.b-red{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border-color:var(--red)}
 .cols{display:flex;flex-wrap:wrap;gap:.45rem;margin:14px 0}
 .cols span{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:.3rem .65rem;font-weight:700;font-size:.86rem}
 
@@ -321,7 +317,6 @@ footer a{color:#ffffff;font-weight:700;text-decoration:none;padding:.5rem 0;disp
       <a class="hide-m" href="#quadras">Quadras</a>
       <a class="hide-m" href="#treinos">Treinos</a>
       <a class="hide-m" href="#campeonatos">Campeonatos</a>
-      <a href="#painel">Painel</a>
       <a href="#agendar">Agendar</a>
     </div>
   </div>
@@ -739,7 +734,7 @@ footer a{color:#ffffff;font-weight:700;text-decoration:none;padding:.5rem 0;disp
                 <label for="scriptUrl">URL do web app do Google Apps Script</label>
                 <input type="url" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
               </div>
-              <p class="hint">Campo para a equipe: com a URL preenchida, o formulário envia o agendamento direto para a planilha. Sem ela, a página gera a linha pronta para colar na aba <b>Agendamentos</b>. Como publicar o script está no painel abaixo.</p>
+              <p class="hint">Campo para a equipe: com a URL preenchida, o formulário envia o agendamento direto para a planilha. Sem ela, a página gera a linha pronta para colar na aba <b>Agendamentos</b>.</p>
             </div>
           </details>
 
@@ -769,7 +764,7 @@ footer a{color:#ffffff;font-weight:700;text-decoration:none;padding:.5rem 0;disp
           <ol class="steps">
             <li><b>Escolha a unidade</b> e monte o agendamento no formulário ao lado — as quadras e os horários são os da unidade escolhida.</li>
             <li><b>Envie para a planilha:</b> com o Apps Script configurado, vai direto; sem ele, copie a linha gerada e cole na aba Agendamentos.</li>
-            <li><b>Aguarde a confirmação:</b> o pedido entra como <span class="badge">Pendente</span> e a equipe confirma ou cancela no painel.</li>
+            <li><b>Aguarde a confirmação:</b> o pedido entra como <span class="badge">Pendente</span> e a equipe confirma ou cancela.</li>
           </ol>
           <p class="hint">Quer garantir pelo canal oficial agora? <a href="https://alastre.com/ipaprime/"><b>alastre.com/ipaprime</b></a></p>
         </div>
@@ -777,53 +772,6 @@ footer a{color:#ffffff;font-weight:700;text-decoration:none;padding:.5rem 0;disp
     </div>
   </section>
 
-  <section id="painel">
-    <h2>Painel de <span class="hl">gestão</span></h2>
-    <p class="lead">A planilha <b>IPA PRIME - Agendamentos</b> é o banco de dados dos horários: é nela que a equipe acompanha os pedidos, confirma e cancela. O formulário acima alimenta essa mesma planilha.</p>
-
-    <div class="booking">
-      <div class="panel">
-        <h3>Gerenciar horários</h3>
-        <p style="color:var(--muted);margin:.2rem 0 0">Abra a planilha e trabalhe na aba <b>Agendamentos</b>. Cada linha é um pedido; mude a coluna <b>Status</b> conforme a decisão:</p>
-        <div class="legend">
-          <span class="badge">Pendente</span>
-          <span class="badge b-green">Confirmado</span>
-          <span class="badge b-red">Cancelado</span>
-        </div>
-        <p style="color:var(--muted);margin:0">Colunas da aba Agendamentos:</p>
-        <div class="cols">
-          <span>Data</span><span>Horário</span><span>Quadra</span><span>Modalidade</span><span>Nome</span><span>WhatsApp</span><span>Status</span><span>Criado em</span><span>Observação</span><span>Unidade</span>
-        </div>
-        <div class="actions" style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:8px">
-          <a class="btn btn-primary btn-sm" href="https://docs.google.com/spreadsheets/d/1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s/edit">Abrir planilha de agendamentos</a>
-          <a class="btn btn-ghost btn-sm" href="https://alastre.com/ipaprime/">Alastre oficial</a>
-        </div>
-        <p class="hint">Unidades cadastradas na aba <b>Unidades</b>: <b>Jaú/SP</b> (Isaltino do Amaral Carvalho, 39) ativa, com Quadra 1, Quadra 2 e Quadra 3 para Beach Tennis, Futevôlei e Vôlei. No formulário, <b>Centro (SIMULAÇÃO)</b> e <b>Bairro (SIMULAÇÃO)</b> aparecem só para testar o fluxo, com endereços simulados que devem ser trocados pelos reais antes de publicar. Outras unidades reais: em breve, a preencher na aba Unidades.</p>
-      </div>
-
-      <div class="panel">
-        <h3>Ligar o envio automático</h3>
-        <p style="color:var(--muted);margin:.2rem 0 .6rem">Para o formulário gravar sozinho na planilha, publique um web app do Google Apps Script ligado a ela:</p>
-        <ol class="steps">
-          <li>Na planilha, abra <b>Extensões → Apps Script</b> e cole o código abaixo.</li>
-          <li><b>Implantar → Nova implantação → App da Web</b>, executando como você e com acesso para qualquer pessoa.</li>
-          <li>Copie a URL <code>.../exec</code> e cole no campo <b>Integração com Google Sheets</b> do formulário.</li>
-        </ol>
-        <pre><code>function doPost(e) {
-  var d = JSON.parse(e.postData.contents);
-  var aba = SpreadsheetApp.getActiveSpreadsheet()
-    .getSheetByName('Agendamentos');
-  aba.appendRow([d.data, d.horario, d.quadra, d.modalidade,
-    d.nome, d.whatsapp, d.status, d.criadoEm,
-    d.observacao, d.unidade]);
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</code></pre>
-        <button class="btn btn-navy btn-sm" type="button" id="copyCode">Copiar código do Apps Script</button>
-      </div>
-    </div>
-  </section>
 
   <section id="local">
     <h2>Nossas <span class="hl">unidades</span></h2>
@@ -1391,10 +1339,6 @@ footer a{color:#ffffff;font-weight:700;text-decoration:none;padding:.5rem 0;disp
 
   $('copyBtn').addEventListener('click', function(){
     copyText($('sheetLine').value, 'Linha copiada! Cole na aba Agendamentos da planilha.');
-  });
-  $('copyCode').addEventListener('click', function(){
-    var code = document.querySelector('#painel pre code').textContent;
-    copyText(code, 'Código do Apps Script copiado.');
   });
 })();
 </script>
