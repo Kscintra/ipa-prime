@@ -156,6 +156,18 @@
     .acoes-linha{margin-top:6px}
     .acoes-linha .btn-mini{flex:1;min-height:44px}
   }
+  /* ---------- atualização automática ---------- */
+  .indicador-atualizacao{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .ponto-vivo{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}
+  @media (prefers-reduced-motion: no-preference){
+    .ponto-vivo{animation:pulsar 2s ease-in-out infinite}
+    @keyframes pulsar{0%,100%{opacity:1}50%{opacity:.35}}
+  }
+  .aviso-novo{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    background:var(--green-bg);border-color:transparent;font-weight:600}
+  .aviso-novo .btn-mini{flex:none;background:var(--surface)}
+  tbody tr.novo{background:var(--amber-bg)}
+
   /* ---------- grade de aulas / formulário ---------- */
   .grade{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
   @media (max-width:860px){.grade{grid-template-columns:repeat(2,1fr)}}
@@ -289,6 +301,11 @@
   <section class="bloco" aria-labelledby="titulo-agendamentos">
     <h2 id="titulo-agendamentos">Agendamentos de hoje</h2>
     <p class="miudo" id="descricaoListaDia"></p>
+    <p class="miudo indicador-atualizacao"><span class="ponto-vivo" aria-hidden="true"></span><span id="indicadorAtualizacao">Atualização automática ligada — novos agendamentos aparecem sozinhos, conferindo a cada 20 segundos.</span></p>
+    <div class="aviso aviso-novo oculto" id="avisoNovoAgendamento" role="status" aria-live="polite">
+      <span id="textoNovoAgendamento"></span>
+      <button type="button" class="btn-mini" id="btnFecharAvisoNovo">Entendi</button>
+    </div>
     <div class="filtros">
       <label>Data
         <input type="text" class="campo-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" id="fData">
@@ -810,6 +827,12 @@
   var modoAutomatico = false;
   var fonteAutomatica = null; // "api" quando a rota /api/agendamentos respondeu
   var carregouBase = false; // true quando os dados vieram da planilha (automático ou colar)
+  var INTERVALO_ATUALIZACAO_MS = 20000; // confere novos agendamentos a cada 20 segundos
+  var temporizadorAtualizacao = null;
+  var conferindoAutomatico = false; // uma conferência silenciosa por vez
+  var ultimaConferenciaMs = 0;
+  var gravacoesEmAndamento = 0; // não conferir no meio de uma gravação no servidor
+  var chavesNovas = {}; // agendamentos recém-chegados, destacados na lista
 
   function $(id){ return document.getElementById(id); }
   function texto(v){ return (v === null || v === undefined) ? "" : String(v).trim(); }
@@ -1099,6 +1122,7 @@
     return fonteAutomatica === "api";
   }
   function enviarParaServidor(payload){
+    gravacoesEmAndamento++;
     return fetch("/api/agendamentos", {
       method: "POST",
       credentials: "same-origin",
@@ -1110,6 +1134,12 @@
     }).then(function(resp){
       if (resp && resp.ok === false) throw new Error(resp.erro || resp.error || "recusado");
       return resp;
+    }).then(function(resp){
+      gravacoesEmAndamento--;
+      return resp;
+    }, function(erro){
+      gravacoesEmAndamento--;
+      throw erro;
     });
   }
   function buscarDoServidor(acao){
@@ -1153,6 +1183,8 @@
         });
         modoAutomatico = true;
         carregouBase = true;
+        ultimaConferenciaMs = Date.now();
+        mostrarIndicadorAtualizacao("Atualização automática ligada — novos agendamentos aparecem sozinhos. Última conferência às " + horaAgora() + " (confere a cada 20 segundos).");
         $("origemDados").textContent = agendamentos.length
           ? "Dados carregados automaticamente do banco de dados: " + agendamentos.length + " agendamento(s) da planilha “IPA PRIME - Agendamentos”. Confirmar e cancelar aqui já grava de volta na planilha."
           : "Dados carregados automaticamente do banco de dados: a planilha respondeu, mas ainda não há agendamentos registrados.";
@@ -1198,6 +1230,130 @@
   function recarregarAutomatico(){
     carregarDaApi();
   }
+
+  /* ---------- atualização automática (a cada 20 segundos) ---------- */
+  // Enquanto o painel estiver aberto e logado, confere o banco de dados
+  // a cada 20 segundos e traz os agendamentos novos para a lista sem
+  // recarregar a página. A conferência é silenciosa: não trava a tela,
+  // não apaga filtros nem formulários e, se nada mudou, nem redesenha
+  // a lista. Falha numa conferência não mostra erro — tenta de novo na
+  // próxima. Com a aba escondida a conferência pausa e volta na hora
+  // em que a aba reaparece.
+  function chaveAgendamento(a){
+    return [dataISO(a.data), horarioExibir(a.horario), numeroQuadra(a.quadra),
+            semAcento(a.nome), a.whatsapp.replace(/\D/g,"")].join("|");
+  }
+  function assinaturaAgendamentos(lista){
+    return lista.map(function(a){
+      return chaveAgendamento(a) + "|" + a.status + "|" +
+             semAcento(a.modalidade) + "|" + texto(a.observacao);
+    }).sort().join("\n");
+  }
+  function horaAgora(){
+    var sp = partesSaoPaulo(new Date());
+    if (sp) return pad(sp.hora) + ":" + pad(sp.minuto) + ":" + pad(sp.segundo);
+    var d = new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+  function mostrarIndicadorAtualizacao(textoIndicador){
+    $("indicadorAtualizacao").textContent = textoIndicador;
+  }
+  function descreverNovo(a){
+    return (a.nome || "Sem nome") + " — " + dataExibir(a.data) +
+      (horarioExibir(a.horario) ? " às " + horarioExibir(a.horario) : "") +
+      (numeroQuadra(a.quadra) ? ", Quadra " + numeroQuadra(a.quadra) : "") +
+      " (" + a.status + ")";
+  }
+  function anunciarNovos(novos){
+    chavesNovas = {};
+    novos.forEach(function(a){ chavesNovas[chaveAgendamento(a)] = true; });
+    var textoAviso = novos.length === 1
+      ? "Novo agendamento recebido: " + descreverNovo(novos[0]) + "."
+      : novos.length + " novos agendamentos recebidos: " +
+        novos.slice(0, 3).map(descreverNovo).join("; ") +
+        (novos.length > 3 ? "; e mais " + (novos.length - 3) + "." : ".");
+    var fData = lerDataISO("fData");
+    var foraDaLista = novos.some(function(a){
+      return !!fData && dataISO(a.data) !== fData;
+    });
+    if (foraDaLista){
+      textoAviso += novos.length === 1
+        ? " Ele não aparece na lista atual por causa do filtro de data — toque em “Ver todos os dias” para ver."
+        : " Algum deles não aparece na lista atual por causa do filtro de data — toque em “Ver todos os dias” para ver todos.";
+    }
+    $("textoNovoAgendamento").textContent = textoAviso;
+    $("avisoNovoAgendamento").classList.remove("oculto");
+  }
+  function conferirNovosAgendamentos(){
+    if (!autenticado || document.hidden || conferindoAutomatico ||
+        gravacoesEmAndamento > 0) return;
+    if (Date.now() - ultimaConferenciaMs < 10000) return;
+    conferindoAutomatico = true;
+    ultimaConferenciaMs = Date.now();
+    var jaTinhaBase = carregouBase;
+    buscarDoServidor("")
+      .then(function(dados){
+        var lista = Array.isArray(dados) ? dados
+          : (dados && (dados.agendamentos || dados.dados || dados.data) || null);
+        if (!Array.isArray(lista)) throw new Error("formato inesperado");
+        var novosDados = lista.map(itemDoScript).filter(function(a){
+          return a.data || a.nome || a.quadra || a.modalidade;
+        });
+        var mudou = assinaturaAgendamentos(novosDados) !==
+                    assinaturaAgendamentos(agendamentos);
+        var novos = [];
+        if (jaTinhaBase && mudou){
+          var contagem = {};
+          agendamentos.forEach(function(a){
+            var c = chaveAgendamento(a);
+            contagem[c] = (contagem[c] || 0) + 1;
+          });
+          novosDados.forEach(function(a){
+            var c = chaveAgendamento(a);
+            if (contagem[c]) contagem[c]--;
+            else novos.push(a);
+          });
+        }
+        agendamentos = novosDados;
+        modoAutomatico = true;
+        fonteAutomatica = "api";
+        carregouBase = true;
+        mostrarIndicadorAtualizacao("Atualização automática ligada — novos agendamentos aparecem sozinhos. Última conferência às " + horaAgora() + " (confere a cada 20 segundos).");
+        if (!jaTinhaBase){
+          $("origemDados").textContent = agendamentos.length
+            ? "Dados carregados automaticamente do banco de dados: " + agendamentos.length + " agendamento(s) da planilha “IPA PRIME - Agendamentos”. Confirmar e cancelar aqui já grava de volta na planilha."
+            : "Dados carregados automaticamente do banco de dados: a planilha respondeu, mas ainda não há agendamentos registrados.";
+          definirVazio("Nenhum agendamento no banco de dados ainda",
+            "A planilha respondeu, mas ainda não há horários registrados. Registre o primeiro no formulário “Novo agendamento”, mais abaixo nesta página.");
+        }
+        if (novos.length) anunciarNovos(novos);
+        if (mudou || !jaTinhaBase) atualizarTudo();
+      })
+      .catch(function(){
+        mostrarIndicadorAtualizacao("Atualização automática ligada — não consegui conferir às " + horaAgora() + "; tento de novo em 20 segundos.");
+      })
+      .then(function(){ conferindoAutomatico = false; });
+  }
+  function iniciarAtualizacaoAutomatica(){
+    pararAtualizacaoAutomatica();
+    mostrarIndicadorAtualizacao("Atualização automática ligada — novos agendamentos aparecem sozinhos, conferindo a cada 20 segundos.");
+    temporizadorAtualizacao = setInterval(conferirNovosAgendamentos, INTERVALO_ATUALIZACAO_MS);
+  }
+  function pararAtualizacaoAutomatica(){
+    if (temporizadorAtualizacao){
+      clearInterval(temporizadorAtualizacao);
+      temporizadorAtualizacao = null;
+    }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) conferirNovosAgendamentos();
+  });
+  window.addEventListener("focus", conferirNovosAgendamentos);
+  $("btnFecharAvisoNovo").addEventListener("click", function(){
+    $("avisoNovoAgendamento").classList.add("oculto");
+    chavesNovas = {};
+    desenharTabela();
+  });
   function enviarStatusParaScript(item, novoStatus){
     return enviarParaServidor({
       acao: "atualizarStatus",
@@ -1327,6 +1483,7 @@
     }
     lista.forEach(function(a){
       var tr = document.createElement("tr");
+      if (chavesNovas[chaveAgendamento(a)]) tr.className = "novo";
       tr.appendChild(celula("Data", dataExibir(a.data)));
       tr.appendChild(celula("Horário", horarioExibir(a.horario)));
       var quadraEl = document.createElement("span");
@@ -2815,6 +2972,7 @@
         reiniciarFiltrosParaHoje();
         desenharTabela();
         carregarDaApi();
+        iniciarAtualizacaoAutomatica();
       } else if (r.status === 401 || r.status === 403){
         autenticado = false;
         $("erroLogin").textContent = "Usuário ou senha incorretos. Tente de novo.";
@@ -2831,6 +2989,9 @@
   });
   $("btnSair").addEventListener("click", function(){
     autenticado = false;
+    pararAtualizacaoAutomatica();
+    chavesNovas = {};
+    $("avisoNovoAgendamento").classList.add("oculto");
     fetch("/api/logout", { method: "POST", credentials: "same-origin" }).catch(function(){});
     agendamentos = [];
     modoAutomatico = false;
