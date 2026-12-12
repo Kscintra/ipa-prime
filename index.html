@@ -187,7 +187,8 @@ nav .links a:hover{background:var(--surface2)}
 .champ-alert .sim-tag{border:1.5px dashed #fff;border-radius:999px;padding:.1rem .55rem;
   font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
 .champ-alert .go{margin-left:auto;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.champ-featured{margin-top:26px}
+.champ-featured{margin-top:22px}
+.champ-featured:not([hidden]) + .lead{margin-top:18px}
 .champ-viewport{overflow:hidden;border-radius:22px;box-shadow:var(--shadow)}
 .champ-track{display:flex;transition:transform .55s ease}
 .champ-banner{position:relative;flex:0 0 100%;min-width:0;background:var(--navy);color:#ffffff;
@@ -325,15 +326,19 @@ footer a{color:#ffffff;font-weight:700;text-decoration:none;padding:.5rem 0;disp
   </div>
 </nav>
 
+<!-- Campeonatos expostos logo no início, como antes: primeira seção da
+     página, logo abaixo do cabeçalho e antes do hero. -->
 <section id="campeonatos" class="wrap">
   <h2>Campeonatos <span class="hl">na IPA Prime</span></h2>
-  <p class="lead" id="champLead">Os campeonatos da IPA PRIME serão anunciados aqui, com modalidade, datas e informações de inscrição. No momento, ainda não há campeonato cadastrado — os espaços abaixo estão prontos para receber os próximos anúncios.</p>
 
-  <!-- Banner/carrossel de campeonatos com inscrições abertas: preenchido pelo
-       script a partir da lista CAMPEONATOS (mesmas colunas da aba Campeonatos
-       da planilha). 1 campeonato = banner grande; 2 ou mais = carrossel com
-       setas, bolinhas e passagem automática; nenhum = seção "em breve" abaixo. -->
+  <!-- Banner/carrossel de campeonatos com inscrições abertas, bem exposto
+       logo abaixo do título: preenchido pelo script a partir da lista
+       CAMPEONATOS (mesmas colunas da aba Campeonatos da planilha).
+       1 campeonato = banner grande; 2 ou mais = carrossel com setas,
+       bolinhas e passagem automática; nenhum = seção "em breve" abaixo. -->
   <div class="champ-featured" id="champFeatured" hidden></div>
+
+  <p class="lead" id="champLead">Os campeonatos da IPA PRIME serão anunciados aqui, com modalidade, datas e informações de inscrição. No momento, ainda não há campeonato cadastrado — os espaços abaixo estão prontos para receber os próximos anúncios.</p>
 
   <div class="champ-grid" id="champSoon">
     <article class="champ">
@@ -731,7 +736,7 @@ footer a{color:#ffffff;font-weight:700;text-decoration:none;padding:.5rem 0;disp
             <div class="inner">
               <div class="field" style="margin-bottom:.4rem">
                 <label for="scriptUrl">URL do web app do Google Apps Script</label>
-                <input type="url" id="scriptUrl" value="https://script.google.com/macros/s/AKfycbx8Nhb6_o-FCJ0yoSGM24wczmjcF0IrJqLWHmuULVe2Of6Q1rFRp1ld4pGwJnm6jHd4MQ/exec" placeholder="https://script.google.com/macros/s/.../exec">
+                <input type="url" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
               </div>
               <p class="hint">Campo para a equipe: com a URL preenchida, o formulário envia o agendamento direto para a planilha. Sem ela, a página gera a linha pronta para colar na aba <b>Agendamentos</b>. Como publicar o script está no painel abaixo.</p>
             </div>
@@ -1086,8 +1091,8 @@ footer a{color:#ffffff;font-weight:700;text-decoration:none;padding:.5rem 0;disp
     $('champAlert').classList.add('show');
 
     $('champLead').textContent = todosSimulacao
-      ? 'É assim que fica quando tem campeonato com inscrição aberta: banner bem exposto no topo da seção — e, se forem vários, um carrossel com todos eles. Os exemplos abaixo são SIMULAÇÃO, porque a aba Campeonatos da planilha ainda está vazia.'
-      : 'Tem campeonato com inscrição aberta na IPA PRIME. Garanta sua vaga pelo banner em destaque abaixo.';
+      ? 'É assim que fica quando tem campeonato com inscrição aberta: banner bem exposto logo no início da página — e, se forem vários, um carrossel com todos eles. Os exemplos neste banner são SIMULAÇÃO, porque a aba Campeonatos da planilha ainda está vazia.'
+      : 'Tem campeonato com inscrição aberta na IPA PRIME. Garanta sua vaga pelo banner em destaque no início da página.';
     $('champSoon').hidden = true;
 
     var featured = $('champFeatured');
