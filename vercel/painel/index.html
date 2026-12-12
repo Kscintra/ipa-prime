@@ -322,7 +322,7 @@
     <div class="linha-botoes">
       <button type="button" class="btn btn-primario" id="btnPdfListaAtual">Baixar esta lista em PDF</button>
     </div>
-    <p class="miudo">O PDF desta lista respeita os filtros escolhidos acima. Para relatórios por período, resumo, campeonatos, treinos ou o relatório completo, use o bloco <a href="#bloco-relatorios"><strong>Relatórios em PDF</strong></a> logo abaixo de “Novo agendamento”.</p>
+    <p class="miudo">O PDF desta lista respeita os filtros escolhidos acima. Para relatórios por período, resumo, campeonatos, treinos ou o relatório completo, use o bloco <a href="#bloco-relatorios"><strong>Relatórios em PDF</strong></a> no final do painel, logo acima do rodapé.</p>
 
     <div class="vazio" id="vazio">
       <p class="grande" id="vazioTitulo">Carregando agendamentos…</p>
@@ -394,79 +394,6 @@
       </div>
       <p class="estado" id="estadoForm" role="status" aria-live="polite"></p>
     </form>
-  </section>
-
-  <!-- Relatórios em PDF -->
-  <section class="bloco" id="bloco-relatorios" aria-labelledby="titulo-relatorios">
-    <h2 id="titulo-relatorios">Relatórios em PDF</h2>
-    <p>Baixe os relatórios do painel em PDF, gerados na hora com os dados que estão carregados aqui.
-      Para o relatório de agendamentos e o relatório completo, escolha o período, o status e a quadra abaixo —
-      deixe as datas vazias para incluir todos os agendamentos.</p>
-
-    <div class="form-grid">
-      <label>Data inicial
-        <input type="date" id="rDataInicial">
-      </label>
-      <label>Data final
-        <input type="date" id="rDataFinal">
-      </label>
-      <label>Status
-        <select id="rStatus">
-          <option value="">Todos</option>
-          <option value="Pendente">Pendente</option>
-          <option value="Confirmado">Confirmado</option>
-          <option value="Cancelado">Cancelado</option>
-        </select>
-      </label>
-      <label>Quadra
-        <select id="rQuadra">
-          <option value="">Todas</option>
-          <option value="1">Quadra 1</option>
-          <option value="2">Quadra 2</option>
-          <option value="3">Quadra 3</option>
-        </select>
-      </label>
-    </div>
-    <p class="miudo" id="contagemRelatorio" style="margin-top:10px"></p>
-
-    <div class="relatorios-lista">
-      <div class="relatorio-linha">
-        <div>
-          <h3>Agendamentos</h3>
-          <p>Lista de agendamentos no período, status e quadra escolhidos, em ordem de data e horário.</p>
-        </div>
-        <button type="button" class="btn btn-primario" id="btnPdfAgendamentos">Baixar PDF</button>
-      </div>
-      <div class="relatorio-linha">
-        <div>
-          <h3>Resumo geral</h3>
-          <p>Totais por status, quadra, modalidade e mês, com todos os agendamentos carregados no painel.</p>
-        </div>
-        <button type="button" class="btn btn-primario" id="btnPdfResumo">Baixar PDF</button>
-      </div>
-      <div class="relatorio-linha">
-        <div>
-          <h3>Campeonatos</h3>
-          <p>Campeonatos cadastrados, com modalidade, datas, inscrições e status.</p>
-        </div>
-        <button type="button" class="btn btn-primario" id="btnPdfCampeonatos">Baixar PDF</button>
-      </div>
-      <div class="relatorio-linha">
-        <div>
-          <h3>Treinos e inscrições</h3>
-          <p>Grade de treinos por modalidade, com professor, vagas e inscritos. Linhas de simulação vêm marcadas no PDF.</p>
-        </div>
-        <button type="button" class="btn btn-primario" id="btnPdfTreinos">Baixar PDF</button>
-      </div>
-      <div class="relatorio-linha">
-        <div>
-          <h3>Relatório completo</h3>
-          <p>Resumo geral, agendamentos do período escolhido, campeonatos e treinos em um único PDF.</p>
-        </div>
-        <button type="button" class="btn btn-primario" id="btnPdfCompleto">Baixar PDF completo</button>
-      </div>
-    </div>
-    <p class="estado" id="estadoRelatorio" role="status" aria-live="polite"></p>
   </section>
 
   <!-- Aulas de futevôlei -->
@@ -773,6 +700,79 @@
     </ol>
     <p class="miudo">Enquanto a limpeza não é feita, nada quebra: dados antigos colados aqui com a coluna
       Unidade são lidos normalmente, a coluna é ignorada e a tabela devolvida para a planilha já sai sem ela.</p>
+  </section>
+
+  <!-- Relatórios em PDF -->
+  <section class="bloco" id="bloco-relatorios" aria-labelledby="titulo-relatorios">
+    <h2 id="titulo-relatorios">Relatórios em PDF</h2>
+    <p>Baixe os relatórios do painel em PDF, gerados na hora com os dados que estão carregados aqui.
+      Para o relatório de agendamentos e o relatório completo, escolha o período, o status e a quadra abaixo —
+      deixe as datas vazias para incluir todos os agendamentos.</p>
+
+    <div class="form-grid">
+      <label>Data inicial
+        <input type="date" id="rDataInicial">
+      </label>
+      <label>Data final
+        <input type="date" id="rDataFinal">
+      </label>
+      <label>Status
+        <select id="rStatus">
+          <option value="">Todos</option>
+          <option value="Pendente">Pendente</option>
+          <option value="Confirmado">Confirmado</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </label>
+      <label>Quadra
+        <select id="rQuadra">
+          <option value="">Todas</option>
+          <option value="1">Quadra 1</option>
+          <option value="2">Quadra 2</option>
+          <option value="3">Quadra 3</option>
+        </select>
+      </label>
+    </div>
+    <p class="miudo" id="contagemRelatorio" style="margin-top:10px"></p>
+
+    <div class="relatorios-lista">
+      <div class="relatorio-linha">
+        <div>
+          <h3>Agendamentos</h3>
+          <p>Lista de agendamentos no período, status e quadra escolhidos, em ordem de data e horário.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfAgendamentos">Baixar PDF</button>
+      </div>
+      <div class="relatorio-linha">
+        <div>
+          <h3>Resumo geral</h3>
+          <p>Totais por status, quadra, modalidade e mês, com todos os agendamentos carregados no painel.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfResumo">Baixar PDF</button>
+      </div>
+      <div class="relatorio-linha">
+        <div>
+          <h3>Campeonatos</h3>
+          <p>Campeonatos cadastrados, com modalidade, datas, inscrições e status.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfCampeonatos">Baixar PDF</button>
+      </div>
+      <div class="relatorio-linha">
+        <div>
+          <h3>Treinos e inscrições</h3>
+          <p>Grade de treinos por modalidade, com professor, vagas e inscritos. Linhas de simulação vêm marcadas no PDF.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfTreinos">Baixar PDF</button>
+      </div>
+      <div class="relatorio-linha">
+        <div>
+          <h3>Relatório completo</h3>
+          <p>Resumo geral, agendamentos do período escolhido, campeonatos e treinos em um único PDF.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btnPdfCompleto">Baixar PDF completo</button>
+      </div>
+    </div>
+    <p class="estado" id="estadoRelatorio" role="status" aria-live="polite"></p>
   </section>
 
   <footer>IPA PRIME · Isaltino do Amaral Carvalho, 39, Jaú/SP · @ipaprime_jau</footer>
