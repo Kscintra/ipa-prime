@@ -287,7 +287,8 @@
 
   <!-- Filtros + tabela -->
   <section class="bloco" aria-labelledby="titulo-agendamentos">
-    <h2 id="titulo-agendamentos">Agendamentos</h2>
+    <h2 id="titulo-agendamentos">Agendamentos de hoje</h2>
+    <p class="miudo" id="descricaoListaDia"></p>
     <div class="filtros">
       <label>Data
         <input type="text" class="campo-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" id="fData">
@@ -319,6 +320,8 @@
     <input type="search" id="fBusca" placeholder="Digite parte do nome ou do número…">
     <p class="miudo" id="contagemFiltro" style="margin-top:10px"></p>
     <div class="linha-botoes">
+      <button type="button" class="btn btn-primario" id="btnSoHoje">Só hoje</button>
+      <button type="button" class="btn btn-suave" id="btnTodosDias">Ver todos os dias</button>
       <button type="button" class="btn btn-primario" id="btnPdfListaAtual">Baixar esta lista em PDF</button>
     </div>
     <p class="miudo">O PDF desta lista respeita os filtros escolhidos acima. Para relatórios por período, resumo, campeonatos, treinos ou o relatório completo, use o bloco <a href="#bloco-relatorios"><strong>Relatórios em PDF</strong></a> no final do painel, logo acima do rodapé.</p>
@@ -345,7 +348,7 @@
   <section class="bloco" id="bloco-formulario" aria-labelledby="titulo-formulario">
     <h2 id="titulo-formulario">Novo agendamento</h2>
     <p>Local: <strong>Isaltino do Amaral Carvalho, 39, Jaú/SP</strong> — é a única localidade da IPA PRIME,
-      então não há unidade para escolher. Preencha para registrar um horário novo. Ele entra como <strong>Pendente</strong> na tabela de agendamentos, no topo do painel
+      então não há unidade para escolher. Preencha para registrar um horário novo. Ele entra como <strong>Pendente</strong> — a lista no topo do painel abre só com os agendamentos de hoje, então um horário de outro dia aparece ao trocar a Data do filtro ou em “Ver todos os dias”.
       e é gravado direto no banco de dados (a planilha) pelo servidor. Se neste endereço a conexão automática
       não estiver disponível, ele entra na tabela atualizada para colar de volta na aba Agendamentos.</p>
     <form id="formAgendamento" novalidate>
@@ -946,6 +949,22 @@
     var p = iso.split("-");
     return p[2] + "/" + p[1] + "/" + p[0];
   }
+  // A lista de agendamentos abre só com os agendamentos do dia (hoje em
+  // São Paulo). Ver outro dia é trocar a Data do filtro; ver tudo é o
+  // botão “Ver todos os dias”, que limpa a Data.
+  function hojeISO(){
+    var sp = partesSaoPaulo(new Date());
+    if (sp) return isoDePartes(sp.ano, sp.mes, sp.dia);
+    var agora = new Date();
+    return isoDePartes(agora.getFullYear(), agora.getMonth() + 1, agora.getDate());
+  }
+  function reiniciarFiltrosParaHoje(){
+    $("fData").value = dataExibir(hojeISO());
+    $("fQuadra").value = "";
+    $("fModalidade").value = "";
+    $("fStatus").value = "";
+    $("fBusca").value = "";
+  }
   /* ---------- campos de data digitável (dd/mm/aaaa) ----------
      Os inputs nativos de data/hora não respondem em alguns celulares
      (iPhone), então a data é digitada com máscara e o horário é uma
@@ -1263,6 +1282,22 @@
     var lista = filtrados();
     var corpo = $("corpoTabela");
     corpo.innerHTML = "";
+    var fData = lerDataISO("fData");
+    var ehHoje = !!fData && fData === hojeISO();
+    var todosOsDias = !fData && !texto($("fData").value);
+    $("titulo-agendamentos").textContent = ehHoje
+      ? "Agendamentos de hoje"
+      : fData ? "Agendamentos — " + dataExibir(fData)
+      : todosOsDias ? "Agendamentos — todos os dias" : "Agendamentos";
+    $("descricaoListaDia").textContent = ehHoje
+      ? "A lista mostra só os agendamentos de hoje (" + dataExibir(fData) + "). Para ver outro dia, troque a Data abaixo; para ver todos, toque em “Ver todos os dias”."
+      : fData
+        ? "A lista mostra só os agendamentos de " + dataExibir(fData) + ". Toque em “Só hoje” para voltar ao dia de hoje."
+        : todosOsDias
+          ? "A lista está mostrando agendamentos de todos os dias. Toque em “Só hoje” para ver só os de hoje (" + dataExibir(hojeISO()) + ")."
+          : "Digite a data completa (dd/mm/aaaa) para filtrar a lista por dia.";
+    $("btnSoHoje").className = "btn " + (ehHoje ? "btn-primario" : "btn-suave");
+    $("btnTodosDias").className = "btn " + (todosOsDias ? "btn-primario" : "btn-suave");
     var temDados = agendamentos.length > 0;
     $("vazio").classList.toggle("oculto", temDados);
     $("tabela").classList.toggle("oculto", !temDados);
@@ -1270,14 +1305,20 @@
       $("contagemFiltro").textContent = "";
       return;
     }
-    $("contagemFiltro").textContent = lista.length === agendamentos.length
-      ? "Mostrando todos os " + lista.length + " agendamento(s), em ordem de data e horário."
-      : "Mostrando " + lista.length + " de " + agendamentos.length + " agendamento(s) com os filtros escolhidos.";
+    $("contagemFiltro").textContent = ehHoje
+      ? lista.length + " agendamento(s) de hoje (" + dataExibir(fData) + ") nesta lista, em ordem de horário."
+      : lista.length === agendamentos.length
+        ? "Mostrando todos os " + lista.length + " agendamento(s), em ordem de data e horário."
+        : "Mostrando " + lista.length + " de " + agendamentos.length + " agendamento(s) com os filtros escolhidos.";
     if (!lista.length){
       var trV = document.createElement("tr");
       var tdV = document.createElement("td");
       tdV.colSpan = 9;
-      tdV.textContent = "Nenhum agendamento bate com esses filtros. Limpe os filtros para ver todos.";
+      tdV.textContent = ehHoje
+        ? "Nenhum agendamento para hoje (" + dataExibir(fData) + ") com os filtros escolhidos. Toque em “Ver todos os dias” para ver os agendamentos dos outros dias."
+        : fData
+          ? "Nenhum agendamento em " + dataExibir(fData) + " com os filtros escolhidos. Toque em “Só hoje” para voltar ao dia de hoje."
+          : "Nenhum agendamento bate com esses filtros. Limpe os filtros para voltar à lista de hoje.";
       tdV.style.textAlign = "center";
       tdV.style.color = "var(--muted)";
       trV.appendChild(tdV);
@@ -1467,6 +1508,9 @@
     }
     function concluir(mensagem){
       agendamentos.push(item);
+      if (dataISO(item.data) !== hojeISO()){
+        mensagem += " Ele é de " + item.data + ", então não aparece na lista de hoje — troque a Data do filtro ou toque em “Ver todos os dias” para vê-lo.";
+      }
       estado.textContent = mensagem;
       estado.className = "estado ok";
       $("formAgendamento").reset();
@@ -1497,9 +1541,16 @@
   });
   $("fData").addEventListener("input", desenharTabela);
   $("fBusca").addEventListener("input", desenharTabela);
+  $("btnSoHoje").addEventListener("click", function(){
+    $("fData").value = dataExibir(hojeISO());
+    desenharTabela();
+  });
+  $("btnTodosDias").addEventListener("click", function(){
+    $("fData").value = "";
+    desenharTabela();
+  });
   $("btnLimparFiltros").addEventListener("click", function(){
-    $("fData").value = ""; $("fQuadra").value = "";
-    $("fModalidade").value = ""; $("fStatus").value = ""; $("fBusca").value = "";
+    reiniciarFiltrosParaHoje();
     desenharTabela();
   });
   $("btnCopiarTabela").addEventListener("click", function(){
@@ -2719,6 +2770,7 @@
     $(id).addEventListener("input", atualizarContagemRelatorio);
   });
 
+  reiniciarFiltrosParaHoje();
   atualizarTudo();
   desenharCampeonatos();
   desenharTreinos();
@@ -2760,6 +2812,8 @@
         $("erroLogin").textContent = "";
         $("senhaLogin").value = "";
         mostrarPainel();
+        reiniciarFiltrosParaHoje();
+        desenharTabela();
         carregarDaApi();
       } else if (r.status === 401 || r.status === 403){
         autenticado = false;
@@ -2789,6 +2843,7 @@
     carregouBaseTreinos = false;
     treinosAlterados = false;
     treinosFonteScript = false;
+    reiniciarFiltrosParaHoje();
     atualizarTudo();
     desenharCampeonatos();
     desenharTreinos();
