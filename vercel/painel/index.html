@@ -214,12 +214,13 @@
       <div>
         <h1 class="marca">IPA <span class="prime">PRIME</span></h1>
         <p class="subtitulo">Painel de agendamentos — Jaú/SP</p>
-        <p class="endereco">Rua Isaltino do Amaral Carvalho, 39 · Jaú/SP · Instagram @ipaprime_jau</p>
+        <p class="endereco">Isaltino do Amaral Carvalho, 39, Jaú/SP · Instagram @ipaprime_jau</p>
       </div>
     </div>
     <div class="acoes-topo">
       <a class="btn btn-lime" href="https://docs.google.com/spreadsheets/d/1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s/edit" target="_blank" rel="noopener">Abrir planilha</a>
       <a class="btn btn-contorno" href="https://alastre.com/ipaprime/" target="_blank" rel="noopener">Agendamento oficial</a>
+      <a class="btn btn-contorno" href="https://maps.apple/p/s06XrHIutA_pKQ" target="_blank" rel="noopener">Como chegar</a>
     </div>
   </div>
 </header>
@@ -268,7 +269,8 @@
   <!-- Novo agendamento -->
   <section class="bloco" id="bloco-formulario" aria-labelledby="titulo-formulario">
     <h2 id="titulo-formulario">Novo agendamento</h2>
-    <p>Preencha para registrar um horário novo. Ele entra como <strong>Pendente</strong> na tabela abaixo:
+    <p>Local: <strong>Isaltino do Amaral Carvalho, 39, Jaú/SP</strong> — é a única localidade da IPA PRIME,
+      então não há unidade para escolher. Preencha para registrar um horário novo. Ele entra como <strong>Pendente</strong> na tabela abaixo:
       com o Apps Script conectado, é gravado direto na planilha; sem ele, entra na tabela atualizada
       para colar de volta na aba Agendamentos.</p>
     <form id="formAgendamento" novalidate>
@@ -278,9 +280,6 @@
         </label>
         <label>Horário
           <input type="time" id="nHorario" required>
-        </label>
-        <label>Unidade
-          <select id="nUnidade" required></select>
         </label>
         <label>Quadra
           <select id="nQuadra" required>
@@ -325,7 +324,7 @@
   <section class="bloco" aria-labelledby="titulo-ligacao">
     <h2 id="titulo-ligacao">Ligação com a planilha</h2>
     <p>Os agendamentos ficam guardados na planilha <strong>“IPA PRIME - Agendamentos”</strong>, na aba
-      <strong>Agendamentos</strong> (Data, Horário, Quadra, Modalidade, Nome, WhatsApp, Status, Criado em, Observação, Unidade).</p>
+      <strong>Agendamentos</strong> (Data, Horário, Quadra, Modalidade, Nome, WhatsApp, Status, Criado em, Observação) — sem coluna de unidade, porque só existe uma localidade: Isaltino do Amaral Carvalho, 39, Jaú/SP.</p>
     <div class="aviso">
       <p style="margin-top:0"><strong>Como funciona, sem rodeio:</strong> esta página sozinha não consegue ler nem
         escrever numa planilha privada do Google — o Google exige um “porteiro” autorizado no meio do caminho.
@@ -428,9 +427,6 @@
   <section class="bloco" aria-labelledby="titulo-agendamentos">
     <h2 id="titulo-agendamentos">Agendamentos</h2>
     <div class="filtros">
-      <label>Unidade
-        <select id="fUnidade"><option value="">Todas</option></select>
-      </label>
       <label>Data
         <input type="date" id="fData">
       </label>
@@ -459,7 +455,6 @@
     </div>
     <label class="rotulo" for="fBusca">Buscar por nome ou WhatsApp</label>
     <input type="search" id="fBusca" placeholder="Digite parte do nome ou do número…">
-    <p class="miudo" style="margin-top:10px">Agendamentos antigos, registrados antes do cadastro de unidades, contam como unidade de Jaú.</p>
     <p class="miudo" id="contagemFiltro" style="margin-top:10px"></p>
 
     <div class="vazio" id="vazio">
@@ -470,7 +465,7 @@
     <table id="tabela" class="oculto">
       <thead>
         <tr>
-          <th>Data</th><th>Horário</th><th>Unidade</th><th>Quadra</th><th>Modalidade</th>
+          <th>Data</th><th>Horário</th><th>Quadra</th><th>Modalidade</th>
           <th>Nome</th><th>WhatsApp</th><th>Status</th><th>Observação</th><th>Ações</th>
         </tr>
       </thead>
@@ -692,80 +687,34 @@
     </div>
   </section>
 
-  <!-- Unidades -->
-  <section class="bloco" aria-labelledby="titulo-unidades">
-    <h2 id="titulo-unidades">Unidades</h2>
-    <p>Unidades da IPA PRIME, da aba <strong>Unidades</strong> da mesma planilha (Unidade, Endereço, Ativa).
-      Só unidades <strong>ativas</strong> aparecem para escolher no formulário de agendamento e no filtro.
-      Novas unidades entram como placeholder para preencher nome e endereço — nada é inventado.</p>
-    <p class="miudo" id="origemUnidades">Unidade real: Jaú (ativa). “Centro (SIMULAÇÃO)” e “Bairro (SIMULAÇÃO)” são unidades simuladas, só para testar o fluxo de escolher/filtrar unidade — não são unidades reais e devem ser removidas antes de publicar. Há ainda uma nova unidade por preencher (não ativa). Cole a aba Unidades ou conecte o Apps Script para sincronizar com a planilha.</p>
-
-    <table id="tabelaUnidades">
-      <thead><tr><th>Unidade</th><th>Endereço</th><th>Ativa</th><th>Ações</th></tr></thead>
-      <tbody id="corpoUnidades"></tbody>
-    </table>
-
-    <h3 id="titulo-form-unidade">Cadastrar unidade</h3>
-    <form id="formUnidade" novalidate>
-      <div class="form-grid">
-        <label>Unidade
-          <input type="text" id="uNome" placeholder="Nome da unidade" required>
-        </label>
-        <label>Endereço
-          <input type="text" id="uEndereco" placeholder="Rua, número, cidade/UF">
-        </label>
-        <label>Ativa
-          <select id="uAtiva">
-            <option value="Sim">Sim</option>
-            <option value="Não">Não</option>
-          </select>
-        </label>
-      </div>
-      <div class="linha-botoes">
-        <button type="submit" class="btn btn-primario" id="btnSalvarUnidade">Cadastrar unidade</button>
-        <button type="button" class="btn btn-suave" id="btnNovaUnidade">Adicionar nova unidade (placeholder)</button>
-        <button type="button" class="btn btn-suave oculto" id="btnCancelarEdicaoUnidade">Cancelar edição</button>
-      </div>
-      <p class="estado" id="estadoFormUnidade" role="status" aria-live="polite"></p>
-    </form>
-
-    <h3>Carregar da planilha (copiar e colar)</h3>
-    <p class="miudo">Abra a aba <strong>Unidades</strong>, selecione tudo (<code>Ctrl+A</code>), copie
-      (<code>Ctrl+C</code>) e cole abaixo. Com o Apps Script conectado, as unidades são buscadas
-      automaticamente junto com os agendamentos.</p>
-    <label class="rotulo" for="colarUnidades">Colar dados da aba Unidades</label>
-    <textarea id="colarUnidades" placeholder="Cole aqui o conteúdo copiado da aba Unidades (com ou sem a linha de títulos)…" spellcheck="false"></textarea>
+  <!-- Localidade única -->
+  <section class="bloco" aria-labelledby="titulo-localidade">
+    <h2 id="titulo-localidade">Localidade</h2>
+    <p>A IPA PRIME tem <strong>uma única localidade</strong>:
+      <strong>Isaltino do Amaral Carvalho, 39, Jaú/SP</strong> (Quadra 1, Quadra 2 e Quadra 3).
+      Não existe escolha de unidade no agendamento, no painel nem no banco de dados.</p>
     <div class="linha-botoes">
-      <button type="button" class="btn btn-primario" id="btnColarUnidades">Carregar unidades coladas</button>
+      <a class="btn btn-primario" href="https://maps.apple/p/s06XrHIutA_pKQ" target="_blank" rel="noopener">Como chegar</a>
+      <a class="btn btn-suave" href="https://docs.google.com/spreadsheets/d/1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s/edit" target="_blank" rel="noopener">Abrir planilha</a>
     </div>
-    <p class="estado" id="estadoColarUnidades" role="status" aria-live="polite"></p>
-
-    <div class="oculto" id="blocoExportarUnidades">
-      <h3>Devolver para a planilha</h3>
-      <ol class="passos">
-        <li>Clique em <strong>Copiar unidades atualizadas</strong> aqui embaixo.</li>
-        <li>Abra a planilha, entre na aba <strong>Unidades</strong>, confira os nomes e clique na célula <code>A1</code>.</li>
-        <li>Cole com <code>Ctrl+V</code>. A tabela inteira, já com as alterações, substitui a antiga.</li>
-        <li><strong>Atenção:</strong> apague as linhas “Centro (SIMULAÇÃO)” e “Bairro (SIMULAÇÃO)” antes de colar, para as unidades simuladas não irem para a planilha de verdade.</li>
-      </ol>
-      <label class="rotulo" for="saidaUnidades">Unidades atualizadas (prontas para colar na planilha)</label>
-      <textarea class="saida" id="saidaUnidades" readonly rows="5" spellcheck="false"></textarea>
-      <div class="linha-botoes">
-        <button type="button" class="btn btn-primario" id="btnCopiarUnidades">Copiar unidades atualizadas</button>
-        <a class="btn btn-suave" href="https://docs.google.com/spreadsheets/d/1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s/edit" target="_blank" rel="noopener">Abrir planilha</a>
-      </div>
-      <p class="estado" id="estadoExportarUnidades" role="status" aria-live="polite"></p>
-    </div>
+    <h3>Adequar a planilha (banco de dados) uma única vez</h3>
+    <ol class="passos">
+      <li>Na aba <strong>Agendamentos</strong>, apague a coluna <strong>Unidade</strong> (a última, coluna J), se ela ainda existir. Os agendamentos continuam os mesmos — todos são deste endereço.</li>
+      <li>Exclua a aba <strong>Unidades</strong> inteira (é onde ficavam as unidades simuladas Centro e Bairro, que não existem).</li>
+      <li>Recole o código atualizado do Apps Script (em “Como instalar o Apps Script”, no bloco Ligação com a planilha) e faça uma nova implantação — o código novo já não lê nem grava unidade.</li>
+    </ol>
+    <p class="miudo">Enquanto a limpeza não é feita, nada quebra: dados antigos colados aqui com a coluna
+      Unidade são lidos normalmente, a coluna é ignorada e a tabela devolvida para a planilha já sai sem ela.</p>
   </section>
 
-  <footer>IPA PRIME · Rua Isaltino do Amaral Carvalho, 39 · Jaú/SP · @ipaprime_jau</footer>
+  <footer>IPA PRIME · Isaltino do Amaral Carvalho, 39, Jaú/SP · @ipaprime_jau</footer>
 </main>
 
 <script>
 (function(){
   "use strict";
 
-  var COLUNAS = ["Data","Horário","Quadra","Modalidade","Nome","WhatsApp","Status","Criado em","Observação","Unidade"];
+  var COLUNAS = ["Data","Horário","Quadra","Modalidade","Nome","WhatsApp","Status","Criado em","Observação"];
   var agendamentos = [];   // cada item: {data,horario,quadra,modalidade,nome,whatsapp,status,criadoEm,observacao,linha}
   var modoAutomatico = false;
   var carregouBase = false; // true quando os dados vieram da planilha (colar ou Apps Script)
@@ -840,13 +789,13 @@
     var grade = linhas.map(function(l){ return dividirLinhaCSV(l, sep).map(texto); });
 
     // mapa coluna -> índice, pelo cabeçalho se houver; senão ordem padrão da aba
-    var mapa = {data:0,horario:1,quadra:2,modalidade:3,nome:4,whatsapp:5,status:6,criadoEm:7,observacao:8,unidade:9};
+    var mapa = {data:0,horario:1,quadra:2,modalidade:3,nome:4,whatsapp:5,status:6,criadoEm:7,observacao:8};
     var cab = grade[0].map(semAcento);
     var ehCabecalho = cab.some(function(c){
       return c === "data" || c === "nome" || c === "quadra" || c === "status" || c === "whatsapp";
     });
     if (ehCabecalho){
-      mapa = {data:-1,horario:-1,quadra:-1,modalidade:-1,nome:-1,whatsapp:-1,status:-1,criadoEm:-1,observacao:-1,unidade:-1};
+      mapa = {data:-1,horario:-1,quadra:-1,modalidade:-1,nome:-1,whatsapp:-1,status:-1,criadoEm:-1,observacao:-1}; // coluna Unidade antiga, se vier colada, e ignorada
       cab.forEach(function(c, i){
         if (c === "data") mapa.data = i;
         else if (c === "horario" || c === "hora") mapa.horario = i;
@@ -857,7 +806,6 @@
         else if (c === "status" || c === "situacao") mapa.status = i;
         else if (c === "criado em" || c === "criadoem" || c === "criacao") mapa.criadoEm = i;
         else if (c === "observacao" || c === "obs") mapa.observacao = i;
-        else if (c === "unidade") mapa.unidade = i;
       });
       grade = grade.slice(1);
     }
@@ -873,7 +821,6 @@
         status: normalizarStatus(pegar(linha, mapa.status)),
         criadoEm: pegar(linha, mapa.criadoEm),
         observacao: pegar(linha, mapa.observacao),
-        unidade: pegar(linha, mapa.unidade) || "Jaú",
         linha: i + 2
       };
     }).filter(function(a){
@@ -898,7 +845,6 @@
       status: normalizarStatus(m.status || m.situacao),
       criadoEm: texto(m.criadoem || m.criacao),
       observacao: texto(m.observacao || m.obs),
-      unidade: texto(m.unidade) || "Jaú",
       linha: m.linha || m.row || (i + 2)
     };
   }
@@ -938,12 +884,6 @@
         estado.className = "estado ok";
         $("origemDados").textContent = "Dados carregados da planilha pelo Apps Script.";
         atualizarTudo();
-        carregarUnidadesDoScript().then(function(qtd){
-          $("origemUnidades").textContent = qtd + " unidade(s) carregada(s) da aba Unidades pelo Apps Script.";
-        }).catch(function(){
-          $("estadoColarUnidades").textContent = "As unidades não carregaram pelo Apps Script: provavelmente o código instalado é uma versão antiga, sem a parte de unidades. Recole o código atual e faça uma nova implantação — ou use o copiar e colar da aba Unidades aqui.";
-          $("estadoColarUnidades").className = "estado erro";
-        });
         carregarCampeonatosDoScript().then(function(qtd){
           $("estadoColarCamp").textContent = qtd
             ? qtd + " campeonato(s) carregado(s) da aba Campeonatos pelo Apps Script."
@@ -1035,12 +975,10 @@
     sel.value = vistas[atual] ? atual : "";
   }
   function filtrados(){
-    var fUnidade = $("fUnidade").value;
     var fData = $("fData").value, fQuadra = $("fQuadra").value,
         fMod = $("fModalidade").value, fStatus = $("fStatus").value,
         busca = semAcento($("fBusca").value), buscaNum = busca.replace(/\D/g,"");
     return ordenados(agendamentos).filter(function(a){
-      if (fUnidade && (a.unidade || "Jaú") !== fUnidade) return false;
       if (fData && dataISO(a.data) !== fData) return false;
       if (fQuadra && numeroQuadra(a.quadra) !== fQuadra) return false;
       if (fMod && a.modalidade !== fMod) return false;
@@ -1077,7 +1015,7 @@
     if (!lista.length){
       var trV = document.createElement("tr");
       var tdV = document.createElement("td");
-      tdV.colSpan = 10;
+      tdV.colSpan = 9;
       tdV.textContent = "Nenhum agendamento bate com esses filtros. Limpe os filtros para ver todos.";
       tdV.style.textAlign = "center";
       tdV.style.color = "var(--muted)";
@@ -1089,7 +1027,6 @@
       var tr = document.createElement("tr");
       tr.appendChild(celula("Data", dataExibir(a.data)));
       tr.appendChild(celula("Horário", horarioExibir(a.horario)));
-      tr.appendChild(celula("Unidade", a.unidade || "Jaú"));
       var quadraEl = document.createElement("span");
       quadraEl.className = "quadra-tag";
       quadraEl.textContent = a.quadra ? (numeroQuadra(a.quadra) ? "Quadra " + numeroQuadra(a.quadra) : a.quadra) : "—";
@@ -1168,20 +1105,19 @@
     if (!mostrar) return;
     var linhas = carregouBase ? [COLUNAS.join("\t")] : [];
     agendamentos.forEach(function(a){
-      linhas.push([a.data, a.horario, a.quadra, a.modalidade, a.nome, a.whatsapp, a.status, a.criadoEm, a.observacao, a.unidade || "Jaú"]
+      linhas.push([a.data, a.horario, a.quadra, a.modalidade, a.nome, a.whatsapp, a.status, a.criadoEm, a.observacao]
         .map(function(v){ return texto(v).replace(/[\t\n\r]+/g," "); }).join("\t"));
     });
     $("saidaTabela").value = linhas.join("\n");
     $("passosExportar").innerHTML = carregouBase
       ? "<li>Clique em <strong>Copiar tabela atualizada</strong> aqui embaixo.</li>" +
         "<li>Abra a planilha, entre na aba <strong>Agendamentos</strong> e clique na célula <code>A1</code>.</li>" +
-        "<li>Cole com <code>Ctrl+V</code>. A tabela inteira, já com as alterações, substitui a antiga.</li>"
+        "<li>Cole com <code>Ctrl+V</code>. A tabela inteira, já com as alterações e sem coluna de unidade, substitui a antiga. Se a coluna Unidade ainda existir na planilha (coluna J), apague ela.</li>"
       : "<li>Você ainda não carregou os dados da planilha neste painel, então abaixo estão <strong>só os agendamentos novos</strong> registrados aqui.</li>" +
         "<li>Clique em <strong>Copiar tabela atualizada</strong>, abra a aba <strong>Agendamentos</strong> e clique na <strong>primeira linha vazia depois do último agendamento</strong> (não cole no A1, para não apagar o que já existe).</li>" +
         "<li>Cole com <code>Ctrl+V</code> para acrescentar as linhas novas ao final da planilha.</li>";
   }
   function atualizarTudo(){
-    if (typeof atualizarSeletoresUnidade === "function" && document.getElementById("nUnidade")) atualizarSeletoresUnidade();
     atualizarContadores();
     atualizarModalidades();
     desenharTabela();
@@ -1224,7 +1160,7 @@
         acao: "criar",
         data: item.data, horario: item.horario, quadra: item.quadra,
         modalidade: item.modalidade, nome: item.nome, whatsapp: item.whatsapp,
-        status: item.status, observacao: item.observacao, unidade: item.unidade
+        status: item.status, observacao: item.observacao
       })
     }).then(function(r){
       if (!r.ok) throw new Error("resposta " + r.status);
@@ -1257,11 +1193,10 @@
       status: "Pendente",
       criadoEm: new Date().toLocaleString("pt-BR"),
       observacao: texto($("nObservacao").value),
-      unidade: $("nUnidade").value,
       linha: agendamentos.length + 2
     };
-    if (!$("nData").value || !item.horario || !item.unidade || !item.quadra || !item.modalidade || !item.nome || !item.whatsapp){
-      estado.textContent = "Preencha unidade, data, horário, quadra, modalidade, nome e WhatsApp para registrar.";
+    if (!$("nData").value || !item.horario || !item.quadra || !item.modalidade || !item.nome || !item.whatsapp){
+      estado.textContent = "Preencha data, horário, quadra, modalidade, nome e WhatsApp para registrar.";
       estado.className = "estado erro";
       return;
     }
@@ -1275,7 +1210,6 @@
       estado.textContent = mensagem;
       estado.className = "estado ok";
       $("formAgendamento").reset();
-      atualizarSeletoresUnidade();
       atualizarTudo();
     }
     if (modoAutomatico && urlScript()){
@@ -1334,12 +1268,12 @@
     $("origemDados").textContent = "Nenhum agendamento carregado ainda.";
     atualizarTudo();
   });
-  ["fUnidade","fData","fQuadra","fModalidade","fStatus"].forEach(function(id){
+  ["fData","fQuadra","fModalidade","fStatus"].forEach(function(id){
     $(id).addEventListener("change", desenharTabela);
   });
   $("fBusca").addEventListener("input", desenharTabela);
   $("btnLimparFiltros").addEventListener("click", function(){
-    $("fUnidade").value = ""; $("fData").value = ""; $("fQuadra").value = "";
+    $("fData").value = ""; $("fQuadra").value = "";
     $("fModalidade").value = ""; $("fStatus").value = ""; $("fBusca").value = "";
     desenharTabela();
   });
@@ -2136,264 +2070,13 @@
       (treinos.some(ehSimulacao) ? " — lembrando de apagar as linhas de SIMULAÇÃO antes." : "."));
   });
 
-  /* ---------- unidades ---------- */
-  var COLUNAS_UNIDADES = ["Unidade","Endereço","Ativa"];
-  var unidades = [
-    { nome: "Jaú", endereco: "Rua Isaltino do Amaral Carvalho, 39, Jaú/SP", ativa: "Sim", linha: 2 },
-    { nome: "(Nova unidade — preencher nome)", endereco: "", ativa: "Não", linha: 3 },
-    { nome: "Centro (SIMULAÇÃO)", endereco: "Rua Simulada, 100 - Centro - Jaú/SP (endereço simulado)", ativa: "Sim", linha: 4 },
-    { nome: "Bairro (SIMULAÇÃO)", endereco: "Av. Simulada, 500 - Jaú/SP (endereço simulado)", ativa: "Sim", linha: 5 }
-  ];
-  var unidadesAlteradas = false;
-  var editandoUnidade = null;
-
-  function normalizarAtiva(v){
-    var n = semAcento(v);
-    return (n === "sim" || n === "s" || n === "true" || n === "ativa" || n === "ativo") ? "Sim" : "Não";
-  }
-  function atualizarSeletoresUnidade(){
-    var ativaAtual = $("nUnidade").value;
-    var sel = $("nUnidade");
-    sel.innerHTML = "";
-    var ativas = unidades.filter(function(u){ return u.ativa === "Sim"; });
-    if (!ativas.length){
-      var o0 = document.createElement("option");
-      o0.value = ""; o0.textContent = "Nenhuma unidade ativa — cadastre em Unidades";
-      sel.appendChild(o0);
-    }
-    ativas.forEach(function(u){
-      var o = document.createElement("option");
-      o.value = u.nome; o.textContent = u.nome;
-      sel.appendChild(o);
-    });
-    if (ativas.some(function(u){ return u.nome === ativaAtual; })) sel.value = ativaAtual;
-
-    var filtroAtual = $("fUnidade").value;
-    var nomes = {};
-    unidades.forEach(function(u){ if (u.ativa === "Sim") nomes[u.nome] = true; });
-    agendamentos.forEach(function(a){ nomes[a.unidade || "Jaú"] = true; });
-    var f = $("fUnidade");
-    f.innerHTML = "";
-    var todas = document.createElement("option");
-    todas.value = ""; todas.textContent = "Todas";
-    f.appendChild(todas);
-    Object.keys(nomes).sort().forEach(function(n){
-      var o = document.createElement("option");
-      o.value = n; o.textContent = n;
-      f.appendChild(o);
-    });
-    f.value = nomes[filtroAtual] ? filtroAtual : "";
-  }
-  function desenharUnidades(){
-    var corpo = $("corpoUnidades");
-    corpo.innerHTML = "";
-    unidades.forEach(function(u){
-      var tr = document.createElement("tr");
-      tr.appendChild(celula("Unidade", u.nome));
-      tr.appendChild(celula("Endereço", u.endereco));
-      var selo = document.createElement("span");
-      selo.className = "selo " + (u.ativa === "Sim" ? "confirmado" : "outro");
-      selo.textContent = u.ativa === "Sim" ? "Sim" : "Não";
-      tr.appendChild(celula("Ativa", selo));
-      var td = document.createElement("td");
-      td.className = "cel-acoes";
-      var caixa = document.createElement("div");
-      caixa.className = "acoes-linha";
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "btn-mini"; b.textContent = "Editar";
-      b.addEventListener("click", function(){ editarUnidade(u); });
-      caixa.appendChild(b);
-      td.appendChild(caixa);
-      tr.appendChild(td);
-      corpo.appendChild(tr);
-    });
-    atualizarSeletoresUnidade();
-    var mostrar = unidadesAlteradas && !modoAutomatico;
-    $("blocoExportarUnidades").classList.toggle("oculto", !mostrar);
-    if (mostrar){
-      var linhas = [COLUNAS_UNIDADES.join("\t")];
-      unidades.forEach(function(u){
-        linhas.push([u.nome, u.endereco, u.ativa]
-          .map(function(v){ return texto(v).replace(/[\t\n\r]+/g," "); }).join("\t"));
-      });
-      $("saidaUnidades").value = linhas.join("\n");
-    }
-  }
-  function editarUnidade(u){
-    editandoUnidade = u;
-    $("uNome").value = u.nome;
-    $("uEndereco").value = u.endereco;
-    $("uAtiva").value = u.ativa;
-    $("titulo-form-unidade").textContent = "Editar unidade";
-    $("btnSalvarUnidade").textContent = "Salvar alterações";
-    $("btnCancelarEdicaoUnidade").classList.remove("oculto");
-    $("formUnidade").scrollIntoView({ behavior: "smooth", block: "start" });
-    $("uNome").focus();
-    if (u.nome.indexOf("(Nova unidade") === 0) $("uNome").select();
-  }
-  function sairEdicaoUnidade(){
-    editandoUnidade = null;
-    $("formUnidade").reset();
-    $("titulo-form-unidade").textContent = "Cadastrar unidade";
-    $("btnSalvarUnidade").textContent = "Cadastrar unidade";
-    $("btnCancelarEdicaoUnidade").classList.add("oculto");
-  }
-  function enviarUnidadeParaScript(u, ehEdicao){
-    return fetch(urlScript(), {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        acao: ehEdicao ? "atualizarUnidade" : "criarUnidade",
-        linha: u.linha, unidade: u.nome, endereco: u.endereco, ativa: u.ativa
-      })
-    }).then(function(r){
-      if (!r.ok) throw new Error("resposta " + r.status);
-      return r.json().catch(function(){ return { ok: true }; });
-    }).then(function(resp){
-      if (resp && resp.ok === false) throw new Error(resp.erro || "recusado");
-      if (resp && resp.linha) u.linha = resp.linha;
-      return resp;
-    });
-  }
-  function carregarUnidadesDoScript(){
-    var url = urlScript();
-    var separador = url.indexOf("?") >= 0 ? "&" : "?";
-    return fetch(url + separador + "acao=unidades", { method: "GET" })
-      .then(function(r){ if (!r.ok) throw new Error("resposta " + r.status); return r.json(); })
-      .then(function(dados){
-        var lista = dados && (dados.unidades || null);
-        if (!Array.isArray(lista)) throw new Error("formato inesperado");
-        unidades = lista.map(function(obj, i){
-          var m = {};
-          Object.keys(obj || {}).forEach(function(k){ m[semAcento(k).replace(/\s+/g,"")] = obj[k]; });
-          return {
-            nome: texto(m.unidade || m.nome),
-            endereco: texto(m.endereco),
-            ativa: normalizarAtiva(m.ativa),
-            linha: m.linha || m.row || (i + 2)
-          };
-        }).filter(function(u){ return u.nome; });
-        unidadesAlteradas = false;
-        desenharUnidades();
-        desenharTabela();
-        return unidades.length;
-      });
-  }
-  function salvarUnidade(alvo, ehEdicao, nomeAnterior){
-    var estado = $("estadoFormUnidade");
-    function concluir(mensagem){
-      if (!ehEdicao) unidades.push(alvo);
-      if (nomeAnterior && nomeAnterior !== alvo.nome){
-        agendamentos.forEach(function(a){
-          if ((a.unidade || "Jaú") === nomeAnterior) a.unidade = alvo.nome;
-        });
-      }
-      sairEdicaoUnidade();
-      estado.textContent = mensagem;
-      estado.className = "estado ok";
-      desenharUnidades();
-      desenharTabela();
-    }
-    if (modoAutomatico && urlScript()){
-      $("btnSalvarUnidade").disabled = true;
-      estado.textContent = "Gravando na planilha…";
-      estado.className = "estado";
-      enviarUnidadeParaScript(alvo, ehEdicao).then(function(){
-        concluir("Unidade “" + alvo.nome + "” " + (ehEdicao ? "atualizada" : "cadastrada") + " e gravada na aba Unidades.");
-      }).catch(function(){
-        estado.textContent = "Não consegui gravar na planilha agora. Confira a conexão do Apps Script (o código precisa ser a versão atual, com unidades) e tente de novo.";
-        estado.className = "estado erro";
-        desenharUnidades();
-      }).then(function(){ $("btnSalvarUnidade").disabled = false; });
-    } else {
-      unidadesAlteradas = true;
-      concluir("Unidade “" + alvo.nome + "” " + (ehEdicao ? "atualizada" : "cadastrada") + " aqui no painel. Para valer na planilha, copie as unidades atualizadas abaixo e cole na aba Unidades.");
-    }
-  }
-  $("btnCancelarEdicaoUnidade").addEventListener("click", sairEdicaoUnidade);
-  $("btnNovaUnidade").addEventListener("click", function(){
-    var placeholder = { nome: "(Nova unidade — preencher nome)", endereco: "", ativa: "Não", linha: unidades.length + 2 };
-    salvarUnidade(placeholder, false, null);
-    editarUnidade(placeholder);
-    $("estadoFormUnidade").textContent = "Nova unidade criada como placeholder, ainda não ativa. Preencha o nome e o endereço e salve — só marque Ativa = Sim quando ela estiver pronta para agendar.";
-    $("estadoFormUnidade").className = "estado";
-  });
-  $("formUnidade").addEventListener("submit", function(e){
-    e.preventDefault();
-    var estado = $("estadoFormUnidade");
-    var nome = texto($("uNome").value);
-    if (!nome){
-      estado.textContent = "Preencha o nome da unidade.";
-      estado.className = "estado erro";
-      return;
-    }
-    var ehEdicao = !!editandoUnidade;
-    var alvo = ehEdicao ? editandoUnidade : { linha: unidades.length + 2 };
-    var nomeAnterior = ehEdicao ? alvo.nome : null;
-    alvo.nome = nome;
-    alvo.endereco = texto($("uEndereco").value);
-    alvo.ativa = $("uAtiva").value;
-    salvarUnidade(alvo, ehEdicao, nomeAnterior);
-  });
-  $("btnColarUnidades").addEventListener("click", function(){
-    var estado = $("estadoColarUnidades");
-    var bruto = $("colarUnidades").value;
-    if (!bruto.trim()){
-      estado.textContent = "Cole primeiro o conteúdo da aba Unidades no campo acima.";
-      estado.className = "estado erro";
-      return;
-    }
-    var linhas = bruto.replace(/\r\n?/g,"\n").split("\n").filter(function(l){ return l.trim() !== ""; });
-    var primeira = linhas[0] || "";
-    var sep = primeira.indexOf("\t") >= 0 ? "\t"
-            : (primeira.split(";").length > primeira.split(",").length ? ";" : ",");
-    var grade = linhas.map(function(l){ return dividirLinhaCSV(l, sep).map(texto); });
-    var mapa = {nome:0,endereco:1,ativa:2};
-    var cab = grade[0].map(semAcento);
-    if (cab.some(function(c){ return c === "unidade" || c === "endereco" || c === "ativa"; })){
-      mapa = {nome:-1,endereco:-1,ativa:-1};
-      cab.forEach(function(c, i){
-        if (c === "unidade" || c === "nome") mapa.nome = i;
-        else if (c === "endereco") mapa.endereco = i;
-        else if (c === "ativa" || c === "ativo") mapa.ativa = i;
-      });
-      grade = grade.slice(1);
-    }
-    function pegar(linha, idx){ return idx >= 0 && idx < linha.length ? linha[idx] : ""; }
-    var lista = grade.map(function(linha, i){
-      return {
-        nome: pegar(linha, mapa.nome),
-        endereco: pegar(linha, mapa.endereco),
-        ativa: normalizarAtiva(pegar(linha, mapa.ativa)),
-        linha: i + 2
-      };
-    }).filter(function(u){ return u.nome; });
-    if (!lista.length){
-      estado.textContent = "Não reconheci unidades nesse texto. Confira se copiou a aba Unidades inteira (Ctrl+A, Ctrl+C) e cole de novo.";
-      estado.className = "estado erro";
-      return;
-    }
-    unidades = lista;
-    unidadesAlteradas = false;
-    sairEdicaoUnidade();
-    $("origemUnidades").textContent = lista.length + " unidade(s) carregada(s) da aba Unidades pelo copiar e colar.";
-    estado.textContent = lista.length + " unidade(s) carregada(s). O formulário e o filtro já usam essas unidades.";
-    estado.className = "estado ok";
-    desenharUnidades();
-    desenharTabela();
-  });
-  $("btnCopiarUnidades").addEventListener("click", function(){
-    copiarTexto($("saidaUnidades").value, $("saidaUnidades"), $("estadoExportarUnidades"),
-      "Unidades copiadas! Abra a aba Unidades, confira os nomes, clique na célula A1 e cole com Ctrl+V.");
-  });
-
   /* ---------- código do Apps Script (para a pessoa instalar) ---------- */
   var CODIGO_SCRIPT = [
     '// IPA PRIME - ponte entre o painel e a planilha "IPA PRIME - Agendamentos"',
+    '// Localidade unica: Isaltino do Amaral Carvalho, 39, Jau/SP (sem unidades)',
     'var ID_PLANILHA = "1TeJjozMuRuF4bimS5u0O-yeefVuSFawGMsVW9PDo8-s";',
     'var ABA = "Agendamentos";',
     'var ABA_CAMP = "Campeonatos";',
-    'var ABA_UNIDADES = "Unidades";',
     'var ABA_TREINOS = "Treinos";',
     '',
     'function abaAgendamentos() {',
@@ -2401,9 +2084,6 @@
     '}',
     'function abaCampeonatos() {',
     '  return SpreadsheetApp.openById(ID_PLANILHA).getSheetByName(ABA_CAMP);',
-    '}',
-    'function abaUnidades() {',
-    '  return SpreadsheetApp.openById(ID_PLANILHA).getSheetByName(ABA_UNIDADES);',
     '}',
     'function abaTreinos() {',
     '  return SpreadsheetApp.openById(ID_PLANILHA).getSheetByName(ABA_TREINOS);',
@@ -2442,8 +2122,6 @@
     '  var acao = e && e.parameter ? e.parameter.acao : "";',
     '  var resposta = acao === "campeonatos"',
     '    ? { ok: true, campeonatos: listarAba(abaCampeonatos()) }',
-    '    : acao === "unidades"',
-    '      ? { ok: true, unidades: listarAba(abaUnidades()) }',
     '    : acao === "treinos"',
     '      ? { ok: true, treinos: listarAba(abaTreinos()) }',
     '      : { ok: true, agendamentos: listarAba(abaAgendamentos()) };',
@@ -2460,31 +2138,10 @@
     '    aba.appendRow([',
     '      pedido.data || "", pedido.horario || "", pedido.quadra || "",',
     '      pedido.modalidade || "", pedido.nome || "", pedido.whatsapp || "",',
-    '      pedido.status || "Pendente", new Date(), pedido.observacao || "",',
-    '      pedido.unidade || "Jaú"',
+    '      pedido.status || "Pendente", new Date(), pedido.observacao || ""',
     '    ]);',
     '    return ContentService',
     '      .createTextOutput(JSON.stringify({ ok: true, linha: aba.getLastRow() }))',
-    '      .setMimeType(ContentService.MimeType.JSON);',
-    '  }',
-    '  if (pedido.acao === "criarUnidade" || pedido.acao === "atualizarUnidade") {',
-    '    var abaUni = abaUnidades();',
-    '    var linhaUni = [pedido.unidade || "", pedido.endereco || "", pedido.ativa || "Não"];',
-    '    if (pedido.acao === "criarUnidade") {',
-    '      abaUni.appendRow(linhaUni);',
-    '      return ContentService',
-    '        .createTextOutput(JSON.stringify({ ok: true, linha: abaUni.getLastRow() }))',
-    '        .setMimeType(ContentService.MimeType.JSON);',
-    '    }',
-    '    var numUni = Number(pedido.linha);',
-    '    if (!numUni || numUni < 2 || numUni > abaUni.getLastRow()) {',
-    '      return ContentService',
-    '        .createTextOutput(JSON.stringify({ ok: false, erro: "unidade nao encontrada" }))',
-    '        .setMimeType(ContentService.MimeType.JSON);',
-    '    }',
-    '    abaUni.getRange(numUni, 1, 1, 3).setValues([linhaUni]);',
-    '    return ContentService',
-    '      .createTextOutput(JSON.stringify({ ok: true, linha: numUni }))',
     '      .setMimeType(ContentService.MimeType.JSON);',
     '  }',
     '  if (pedido.acao === "criarTreino" || pedido.acao === "atualizarTreino") {',
@@ -2568,7 +2225,6 @@
   atualizarTudo();
   desenharCampeonatos();
   desenharTreinos();
-  desenharUnidades();
 })();
 </script>
 </body>
