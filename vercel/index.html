@@ -246,8 +246,43 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
     <div class="panel">
       <form id="form" novalidate>
         <div class="row">
-          <div class="field"><label for="data">Data</label><input type="date" id="data" required></div>
-          <div class="field"><label for="hora">Horário</label><input type="time" id="hora" required></div>
+          <div class="field"><label for="data">Data</label><input type="text" id="data" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off" maxlength="10" required></div>
+          <div class="field"><label for="hora">Horário</label>
+            <select id="hora" required>
+              <option value="" selected>Escolha o horário</option>
+              <option value="07:00">7h</option>
+              <option value="07:30">7h30</option>
+              <option value="08:00">8h</option>
+              <option value="08:30">8h30</option>
+              <option value="09:00">9h</option>
+              <option value="09:30">9h30</option>
+              <option value="10:00">10h</option>
+              <option value="10:30">10h30</option>
+              <option value="11:00">11h</option>
+              <option value="11:30">11h30</option>
+              <option value="12:00">12h</option>
+              <option value="12:30">12h30</option>
+              <option value="13:00">13h</option>
+              <option value="13:30">13h30</option>
+              <option value="14:00">14h</option>
+              <option value="14:30">14h30</option>
+              <option value="15:00">15h</option>
+              <option value="15:30">15h30</option>
+              <option value="16:00">16h</option>
+              <option value="16:30">16h30</option>
+              <option value="17:00">17h</option>
+              <option value="17:30">17h30</option>
+              <option value="18:00">18h</option>
+              <option value="18:30">18h30</option>
+              <option value="19:00">19h</option>
+              <option value="19:30">19h30</option>
+              <option value="20:00">20h</option>
+              <option value="20:30">20h30</option>
+              <option value="21:00">21h</option>
+              <option value="21:30">21h30</option>
+              <option value="22:00">22h</option>
+            </select>
+          </div>
         </div>
         <div class="row">
           <div class="field"><label for="quadra">Quadra</label>
@@ -395,8 +430,23 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
   }
   function goAgendar(){ document.getElementById('agendar').scrollIntoView({ behavior: 'smooth' }); }
 
-  var today = new Date();
-  $('data').min = today.getFullYear() + '-' + pad(today.getMonth()+1) + '-' + pad(today.getDate());
+  // Data digitável com máscara dd/mm/aaaa (o campo nativo de data
+  // não respondia ao toque no iPhone). O envio continua em
+  // aaaa-mm-dd, o mesmo formato de antes.
+  $('data').addEventListener('input', function(){
+    var d = this.value.replace(/\D/g, '').slice(0, 8);
+    if (d.length > 4) this.value = d.slice(0,2) + '/' + d.slice(2,4) + '/' + d.slice(4);
+    else if (d.length > 2) this.value = d.slice(0,2) + '/' + d.slice(2);
+    else this.value = d;
+  });
+  function parseDataBR(str){
+    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str);
+    if (!m) return null;
+    var dia = parseInt(m[1], 10), mes = parseInt(m[2], 10), ano = parseInt(m[3], 10);
+    var dt = new Date(ano, mes - 1, dia);
+    if (dt.getFullYear() !== ano || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) return null;
+    return ano + '-' + pad(mes) + '-' + pad(dia);
+  }
 
   // horários do Prof. Gui Godoy: preenche a próxima data desse dia
   var chips = document.querySelectorAll('.time-chip');
@@ -404,7 +454,7 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
     chips[c].addEventListener('click', function(){
       var d = new Date(); d.setHours(0,0,0,0);
       d.setDate(d.getDate() + (parseInt(this.getAttribute('data-day'), 10) - d.getDay() + 7) % 7);
-      $('data').value = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+      $('data').value = pad(d.getDate()) + '/' + pad(d.getMonth()+1) + '/' + d.getFullYear();
       $('hora').value = this.getAttribute('data-time');
       $('modalidade').value = 'Aula de Futevôlei (Prof. Gui Godoy)';
       goAgendar();
@@ -580,12 +630,24 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
 
   $('form').addEventListener('submit', function(ev){
     ev.preventDefault();
-    var data = $('data').value, hora = $('hora').value,
+    var data = parseDataBR($('data').value.trim()), hora = $('hora').value,
         quadra = $('quadra').value, modalidade = $('modalidade').value,
         nome = $('nome').value.trim(), whats = $('whats').value.trim(),
         obs = $('obs').value.trim();
-    if (!data || !hora || !nome || whats.replace(/\D/g,'').length < 10) {
-      $('formError').textContent = 'Preencha data, horário, nome e um WhatsApp válido com DDD.';
+    if (!data) {
+      $('formError').textContent = 'Digite a data no formato dd/mm/aaaa (ex.: 20/12/2026).';
+      $('data').focus();
+      return;
+    }
+    var hoje = new Date();
+    var hojeISO = hoje.getFullYear() + '-' + pad(hoje.getMonth()+1) + '-' + pad(hoje.getDate());
+    if (data < hojeISO) {
+      $('formError').textContent = 'Essa data já passou — escolha uma data de hoje em diante.';
+      $('data').focus();
+      return;
+    }
+    if (!hora || !nome || whats.replace(/\D/g,'').length < 10) {
+      $('formError').textContent = 'Escolha o horário e preencha nome e um WhatsApp válido com DDD.';
       return;
     }
     $('formError').textContent = '';
