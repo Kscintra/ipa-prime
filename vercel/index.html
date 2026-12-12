@@ -156,6 +156,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .hint{font-size:.88rem;color:var(--muted);margin-top:.6rem}
 .result{display:none}
 .result.show{display:block}
+.result.conflict{border-color:var(--red)}
+.result.conflict h3{color:var(--red)}
 .result h3{font-size:1.25rem;font-weight:900;font-style:italic;text-transform:uppercase;margin-bottom:.8rem}
 .result dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0 0 16px}
 .result dt{font-weight:700;color:var(--muted)}
@@ -283,7 +285,8 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
       <dl id="summary"></dl>
       <div class="actions">
         <a class="btn btn-whats" id="whatsSend" href="https://wa.me/5514982123454" style="display:none">Enviar no WhatsApp</a>
-        <a class="btn btn-ghost" href="https://alastre.com/ipaprime/">Agendar no Alastre</a>
+        <button class="btn btn-primary" type="button" id="retryBtn" style="display:none">Escolher outro horário ou quadra</button>
+        <a class="btn btn-ghost" id="alastreSend" href="https://alastre.com/ipaprime/">Agendar no Alastre</a>
       </div>
       <p class="hint" id="resultHint">Seu horário entrou como pendente — a confirmação vem da equipe pelo WhatsApp.</p>
     </div>
@@ -559,6 +562,22 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
     else this.value = '';
   });
 
+  // Horário ocupado: volta ao formulário (dados preservados) para
+  // trocar o horário ou a quadra e enviar de novo.
+  $('retryBtn').addEventListener('click', function(){
+    $('result').classList.remove('show');
+    $('result').classList.remove('conflict');
+    $('formError').textContent = '';
+    goAgendar();
+    $('hora').focus();
+  });
+  var conflictFields = ['data', 'hora', 'quadra'];
+  for (var f = 0; f < conflictFields.length; f++) {
+    $(conflictFields[f]).addEventListener('change', function(){
+      $('formError').textContent = '';
+    });
+  }
+
   $('form').addEventListener('submit', function(ev){
     ev.preventDefault();
     var data = $('data').value, hora = $('hora').value,
@@ -598,6 +617,7 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
     btn.disabled = true;
     btn.textContent = 'Enviando...';
     $('result').classList.remove('show');
+    $('result').classList.remove('conflict');
 
     fetch('/api/agendamentos', {
       method: 'POST',
@@ -614,13 +634,43 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
         'Unidade': 'Jaú/SP'
       })
     }).then(function(res){
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json().catch(function(){ return {}; });
-    }).then(function(out){
-      if (out && out.ok === false) throw new Error(out.error || 'Falha no envio');
+      // Lê o corpo mesmo em erro: é nele que o servidor avisa quando
+      // o horário já está ocupado nesta quadra (ex.: HTTP 409).
+      return res.json().catch(function(){ return {}; }).then(function(out){
+        return { status: res.status, okHttp: res.ok, out: out || {} };
+      });
+    }).then(function(r){
+      var out = r.out;
+      var serverText = [out.error, out.message, out.mensagem, out.detail,
+        out.code, out.codigo, out.errorCode].join(' ');
+      var ocupado = r.status === 409 ||
+        ((!r.okHttp || out.ok === false || !!out.error) &&
+          /ocupad|conflit|duplicad|already[_ ]?(booked|exists)|horario[_ ]?indisponivel/i.test(serverText));
+      if (ocupado) {
+        // Não registrou: nada de WhatsApp como se tivesse dado certo.
+        // Mantém os dados preenchidos para trocar horário ou quadra.
+        var aviso = 'A ' + quadra + ' já está ocupada em ' + fmtDateBR(data) +
+          ' às ' + hora + '. Seu pedido não foi registrado.';
+        $('resultTitle').textContent = 'Horário já ocupado nesta quadra';
+        $('resultHint').textContent = aviso +
+          ' Escolha outro horário ou outra quadra e envie novamente.';
+        $('formError').textContent = aviso +
+          ' Escolha outro horário ou outra quadra.';
+        $('whatsSend').style.display = 'none';
+        $('alastreSend').style.display = 'none';
+        $('retryBtn').style.display = '';
+        $('result').classList.add('conflict');
+        $('result').classList.add('show');
+        $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        toast('Horário já ocupado na ' + quadra + ' — escolha outro horário ou quadra.');
+        return;
+      }
+      if (!r.okHttp || out.ok === false) throw new Error('Falha no envio');
       $('resultTitle').textContent = 'Pedido enviado!';
       $('resultHint').textContent = 'Seu horário entrou como pendente — a confirmação vem da equipe pelo WhatsApp.';
       $('whatsSend').style.display = 'none';
+      $('retryBtn').style.display = 'none';
+      $('alastreSend').style.display = '';
       $('result').classList.add('show');
       $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       toast('Agendamento enviado! Aguarde a confirmação da equipe.');
@@ -632,6 +682,8 @@ footer a{color:#fff;font-weight:700;text-decoration:none;min-height:40px;display
       $('resultTitle').textContent = 'Confira e envie pelo WhatsApp';
       $('resultHint').textContent = 'Não foi possível registrar automaticamente agora. Toque em "Enviar no WhatsApp" para mandar seu pedido para a equipe.';
       $('whatsSend').style.display = '';
+      $('retryBtn').style.display = 'none';
+      $('alastreSend').style.display = '';
       $('result').classList.add('show');
       $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }).then(function(){
